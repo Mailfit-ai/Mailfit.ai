@@ -2,6 +2,7 @@ import { pullResult } from "../server/connectors/types.js";
 import { describe, expect, it } from "vitest";
 import { stripeSource } from "../server/connectors/sources/stripe.js";
 import { posthogSource } from "../server/connectors/sources/posthog.js";
+import { csvSource } from "../server/connectors/sources/csv.js";
 import { sesPlatform, setSesClientFactory } from "../server/connectors/platforms/ses.js";
 import { mockFetch } from "./helpers/http.js";
 
@@ -99,6 +100,14 @@ describe("PostHog connector (simulated HTTP)", () => {
     await expect(posthogSource.pull({ apiKey: "k", projectId: "1", host: "http://exemple" }, deps)).rejects.toThrow(/hôte non proposé/);
     await expect(posthogSource.test({ apiKey: "k", projectId: "1", host: "https://attaquant.example" }, deps)).rejects.toThrow(/hôte non proposé/);
     expect(calls).toHaveLength(0);
+  });
+});
+
+describe("CSV connector", () => {
+  it("detects the email column and the separator, types the values", async () => {
+    const csv = "\uFEFFE-mail;Plan;Total payé;Actif\nJean@Example.com;Grow;97,5;true\nmauvais;Start;1;false\n";
+    const records = await csvSource.pull({ content: csv }, mockFetch(() => ({ body: {} })).deps);
+    expect(records).toEqual([{ email: "jean@example.com", attrs: { plan: "Grow", total_paye: 97.5, actif: true } }]);
   });
 });
 

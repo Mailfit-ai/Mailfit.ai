@@ -300,6 +300,11 @@ export const SOURCES: SourceSpec[] = [
       },
     ],
   },
+  {
+    id: "csv",
+    kind: "source",
+    fields: [{ key: "content", type: "file", required: true }],
+  },
 ];
 
 // Integrations that can be connected. Closed beta (closedBeta): only if the organization is allowed

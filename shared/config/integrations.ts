@@ -48,4 +48,14 @@ export const SOURCE_LIMITS = {
     // 1000 × 48 = 48,000 rows, under the 50,000 cap.
     activityBatch: 1000,
   },
+  csv: {
+    // Beyond this: refused with a message, announced BEFORE the upload (field help, check in the
+    // browser). Cap of 200,000 contacts per source; size under LIMITS.importBodyBytes (the file goes
+    // in a JSON request, a bit heavier than the file).
+    maxRows: 200_000,
+    maxBytes: 16 * 1024 * 1024,
+    maxColumns: 300,
+    // Recognized separators, in order of preference on a tie.
+    separators: [",", ";", "\t", "|"],
+  },
 } as const;
