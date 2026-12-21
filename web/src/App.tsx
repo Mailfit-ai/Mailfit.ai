@@ -8,6 +8,7 @@ import { ForgotScreen, InvitationScreen, LoginScreen, ResetScreen, SignupScreen 
 import { OnboardingScreen } from "./screens/onboarding";
 import { NewslettersScreen } from "./screens/newsletters";
 import { EditorScreen } from "./screens/editor";
+import { StatsScreen } from "./screens/stats";
 import { ContactsScreen } from "./screens/contacts";
 import { SettingsScreen } from "./screens/settings";
 import { ErrorBoundary, FullPageLoader, NotFoundScreen } from "./screens/system";
@@ -62,6 +63,9 @@ function AppRoutes({ path }: { path: string }) {
   if (path === PATHS.newsletters) return <NewslettersScreen />;
   const nl = match(`${PATHS.newsletters}/:id`, path);
   if (nl) return <EditorScreen key={nl.id} id={nl.id} />;
+  if (path === PATHS.stats) return <StatsScreen />;
+  const st = match(`${PATHS.stats}/:id`, path);
+  if (st) return <StatsScreen id={st.id} />;
   if (path === PATHS.contacts) return <ContactsScreen />;
   // /app/reglages alone: the column of sections (a phone), the first section beside it (a computer).
   if (path === PATHS.settingsHome || path === `${PATHS.settingsHome}/`) return <SettingsScreen tab={null} />;
