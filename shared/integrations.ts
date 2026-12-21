@@ -344,6 +344,18 @@ export const SOURCES: SourceSpec[] = [
     ],
   },
   {
+    id: "mongodb",
+    kind: "source",
+    discover: true,
+    links: { docs: "https://www.mongodb.com/docs/manual/reference/built-in-roles/" },
+    fields: [
+      { key: "uri", type: "secret", required: true },
+      { key: "database", type: "text", required: true, pattern: '^[^/\\\\. "$]{1,64}$' },
+      { key: "collection", type: "text", required: true, pattern: "^[^$\\u0000]{1,120}$" },
+      { key: "mapping", type: "textarea", required: true },
+    ],
+  },
+  {
     id: "csv",
     kind: "source",
     fields: [{ key: "content", type: "file", required: true }],

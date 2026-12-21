@@ -48,6 +48,19 @@ export const SOURCE_LIMITS = {
     // 1000 × 48 = 48,000 rows, under the 50,000 cap.
     activityBatch: 1000,
   },
+  mongodb: {
+    serverSelectionTimeoutMs: 8000,
+    connectTimeoutMs: 8000,
+    socketTimeoutMs: 30_000,
+    // Maximum duration of a query on the server side (maxTimeMS).
+    maxTimeMs: 20_000,
+    pageSize: 1000,
+    maxDocs: 200_000,
+    // Documents read to suggest the fields of a collection ($sample).
+    discoverSample: 200,
+    discoverMaxFields: 200,
+    discoverMaxCollections: 200,
+  },
   csv: {
     // Beyond this: refused with a message, announced BEFORE the upload (field help, check in the
     // browser). Cap of 200,000 contacts per source; size under LIMITS.importBodyBytes (the file goes

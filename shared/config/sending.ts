@@ -148,6 +148,7 @@ export const PROVIDERS = {
     lastSeenWindowDays: 365,
     recentSessionsDays: 30,
   },
+  mongodb: { batchSize: 1000, maxDocs: 500_000 },
 } as const;
 
 // Unsubscribe link managed by the provider, in campaign mode (tag replaced at send time).
