@@ -1,5 +1,6 @@
 import type { PlatformConnector, SourceConnector } from "./types.js";
 import { sesPlatform } from "./platforms/ses.js";
+import { stripeSource } from "./sources/stripe.js";
 import { posthogSource } from "./sources/posthog.js";
 import { isExampleProvider } from "../../shared/integrations.js";
 

@@ -132,6 +132,7 @@ export type ContactStatus = (typeof CONTACT_STATUSES)[number];
 export const PROVIDERS = {
   // maxContacts: contacts read from the SES contact list, at most (cap of 200,000 per source).
   ses: { suppressionPage: 1000, contactsPage: 1000, identitiesPage: 1000, maxContacts: 200_000 },
+  stripe: { apiBase: "https://api.stripe.com/v1", pageSize: 100 },
   posthog: {
     defaultHost: "https://eu.posthog.com",
     pageSize: 10_000,

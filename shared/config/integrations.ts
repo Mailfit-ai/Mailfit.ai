@@ -26,6 +26,16 @@ export const INTEGRATIONS = {
 } as const;
 
 export const SOURCE_LIMITS = {
+  stripe: {
+    // Pinned API version (docs.stripe.com/api/versioning): the fields read do not change without us.
+    apiVersion: "2026-12-16.endive",
+    // 25 reads per second per endpoint (docs.stripe.com/rate-limits): 1 call every 50 ms.
+    paceMs: 50,
+    // Payments read: the last N days only, and at most maxInvoices invoices.
+    paymentsDays: 400,
+    maxInvoices: 20_000,
+    maxCustomers: 200_000,
+  },
   posthog: {
     // Query API: 240 per minute, 3 in parallel, 10 s of execution, 50,000 rows at most with an
     // explicit LIMIT; OFFSET refused with a personal key (posthog.com/docs/api/queries).

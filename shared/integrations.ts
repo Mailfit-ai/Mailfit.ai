@@ -275,6 +275,15 @@ export const PLATFORMS: PlatformSpec[] = [
 
 export const SOURCES: SourceSpec[] = [
   {
+    id: "stripe",
+    kind: "source",
+    links: { key: "https://dashboard.stripe.com/apikeys/create", docs: "https://docs.stripe.com/keys/restricted-api-keys" },
+    fields: [
+      { key: "apiKey", type: "secret", required: true },
+      { key: "planMapping", type: "textarea", required: false },
+    ],
+  },
+  {
     id: "posthog",
     kind: "source",
     links: { key: "https://eu.posthog.com/settings/user-api-keys", docs: "https://posthog.com/docs/api/queries" },

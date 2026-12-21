@@ -1,5 +1,6 @@
 import { pullResult } from "../server/connectors/types.js";
 import { describe, expect, it } from "vitest";
+import { stripeSource } from "../server/connectors/sources/stripe.js";
 import { posthogSource } from "../server/connectors/sources/posthog.js";
 import { sesPlatform, setSesClientFactory } from "../server/connectors/platforms/ses.js";
 import { mockFetch } from "./helpers/http.js";
@@ -8,6 +9,89 @@ const resendSender = resendPlatform.direct!;
 const sesSender = sesPlatform.direct!;
 
 const T = (iso: string) => Math.floor(Date.parse(iso) / 1000);
+
+describe("Stripe connector (simulated HTTP)", () => {
+  it("paginates and computes plan, interval, status, cancellation, payments", async () => {
+    const customers = [
+      { id: "cus_1", email: "Jean@Example.com", created: T("2025-01-01"), currency: "eur" },
+      { id: "cus_2", email: "lea@example.com", created: T("2025-02-01") },
+      { id: "cus_3", email: null, created: T("2025-02-01") },
+    ];
+    const { deps, calls } = mockFetch((url) => {
+      const after = url.searchParams.get("starting_after");
+      if (url.pathname.endsWith("/customers")) {
+        return after ? { body: { data: customers.slice(2), has_more: false } } : { body: { data: customers.slice(0, 2), has_more: true } };
+      }
+      if (url.pathname.endsWith("/subscriptions")) {
+        expect(url.searchParams.get("status")).toBe("all");
+        return {
+          body: {
+            data: [
+              {
+                id: "sub_old",
+                customer: "cus_1",
+                status: "canceled",
+                created: T("2025-01-01"),
+                canceled_at: T("2025-06-01"),
+                items: { data: [{ price: { product: "prod_start", recurring: { interval: "month" } } }] },
+              },
+              {
+                id: "sub_new",
+                customer: "cus_1",
+                status: "active",
+                created: T("2025-07-01"),
+                items: { data: [{ price: { product: "prod_grow", recurring: { interval: "year" }, currency: "eur" } }] },
+              },
+              {
+                id: "sub_2",
+                customer: "cus_2",
+                status: "canceled",
+                created: T("2025-02-01"),
+                canceled_at: T("2026-03-01"),
+                items: { data: [{ price: { product: "prod_scale", nickname: "Scale", recurring: { interval: "month" } } }] },
+              },
+            ],
+            has_more: false,
+          },
+        };
+      }
+      if (url.pathname.endsWith("/invoices")) {
+        return {
+          body: {
+            data: [
+              { customer: "cus_1", amount_paid: 97000, status_transitions: { paid_at: T("2025-07-01") } },
+              { customer: "cus_1", amount_paid: 3700, created: T("2025-03-01") },
+            ],
+            has_more: false,
+          },
+        };
+      }
+      return { status: 404, body: {} };
+    });
+    const { records } = pullResult(await stripeSource.pull({ apiKey: "rk_test", planMapping: "prod_grow=Grow\nprod_start=Start" }, deps));
+    expect(calls.every((c) => (c.init.headers as any).Authorization === "Bearer rk_test")).toBe(true);
+    expect(calls.filter((c) => c.url.pathname.endsWith("/customers"))).toHaveLength(2);
+    expect(records).toHaveLength(2);
+    const jean = records.find((r) => r.email === "jean@example.com")!;
+    expect(jean.attrs).toMatchObject({
+      plan: "Grow",
+      billing_interval: "year",
+      subscription_status: "active",
+      canceled_at: null,
+      total_paid: 1007,
+      currency: "EUR",
+    });
+    expect(jean.attrs.last_payment_at).toBe("2025-07-01T00:00:00.000Z");
+    const lea = records.find((r) => r.email === "lea@example.com")!;
+    expect(lea.attrs).toMatchObject({ plan: "Scale", subscription_status: "canceled", canceled_at: "2026-03-01T00:00:00.000Z", total_paid: 0 });
+  });
+
+  it("an HTTP error comes up without the key", async () => {
+    const { deps } = mockFetch(() => ({ status: 401, body: { error: { message: "Invalid API Key" } } }));
+    await expect(stripeSource.pull({ apiKey: "rk_secret_123" }, deps)).rejects.toThrow(/clé refusée/);
+    await expect(stripeSource.pull({ apiKey: "rk_secret_123" }, deps)).rejects.not.toThrow(/rk_secret_123/);
+  });
+});
 
 describe("PostHog connector (simulated HTTP)", () => {
   it("refuses a host outside the offered list (the key never goes elsewhere)", async () => {
