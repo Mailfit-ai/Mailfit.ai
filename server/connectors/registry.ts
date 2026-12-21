@@ -1,5 +1,6 @@
 import type { PlatformConnector, SourceConnector } from "./types.js";
 import { sesPlatform } from "./platforms/ses.js";
+import { resendPlatform } from "./platforms/resend.js";
 import { stripeSource } from "./sources/stripe.js";
 import { posthogSource } from "./sources/posthog.js";
 import { csvSource } from "./sources/csv.js";
@@ -9,6 +10,7 @@ import { isExampleProvider } from "../../shared/integrations.js";
 
 export const PLATFORM_CONNECTORS: PlatformConnector[] = [
   sesPlatform,
+  resendPlatform,
 ];
 
 // Workspace that calls the connector (Ctx): its steps go to PostHog with the organization and the workspace.

@@ -271,6 +271,49 @@ export const PLATFORMS: PlatformSpec[] = [
       },
     },
   },
+  {
+    id: "resend",
+    kind: "platform",
+    featured: 2,
+    // Resend: DKIM as TXT at resend._domainkey (collected on resend.com), "send" sending subdomain with SPF
+    // amazonses.com and MX feedback-smtp.*.amazonses.com (same as SES, hence the tie-break by selector).
+    dns: {
+      spf: [{ contains: "amazonses.com", weight: 1 }],
+      dkim: [{ selector: "resend", weight: 3 }],
+      mx: [{ contains: "amazonses.com", weight: 1 }],
+      txt: [],
+      requires: "dkim",
+    },
+    links: { key: "https://resend.com/api-keys", docs: "https://resend.com/docs/dashboard/api-keys/permissions", setup: "https://resend.com/domains" },
+    fields: [
+      { key: "apiKey", type: "secret", required: true },
+      // Resend segment of subscribers (otherwise: all contacts of the account).
+      { key: "segmentId", type: "text", required: false, pattern: "^[A-Za-z0-9-]{0,64}$", advanced: true },
+      { key: "maxPerSecond", type: "number", required: false, pattern: "^\\d{0,5}$", advanced: true },
+    ],
+    capabilities: {
+      readAudience: "yes",
+      readUnsubscribed: true,
+      pastCampaigns: "html",
+      send: "direct",
+      sendTest: true,
+      stats: ["sent", "delivered", "opens", "clicks", "unsubscribes", "bounces"],
+      delivery: {
+        audience: "ours",
+        unsubscribe: "ours",
+        bounces: "webhook",
+        senders: "read",
+        replyTo: "separate",
+        mergeTags: "ours",
+        images: "ours",
+        tracking: "webhook",
+        trackingNeedsSetting: true,
+        scheduling: "ours",
+        rateLimit: { source: "documented", perSecond: 10 },
+        webhook: "svix",
+      },
+    },
+  },
 ];
 
 export const SOURCES: SourceSpec[] = [

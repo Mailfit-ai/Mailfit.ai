@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { stripeSource } from "../server/connectors/sources/stripe.js";
 import { posthogSource } from "../server/connectors/sources/posthog.js";
 import { csvSource } from "../server/connectors/sources/csv.js";
+import { resendPlatform } from "../server/connectors/platforms/resend.js";
 import { sesPlatform, setSesClientFactory } from "../server/connectors/platforms/ses.js";
 import { mockFetch } from "./helpers/http.js";
 
@@ -108,6 +109,25 @@ describe("CSV connector", () => {
     const csv = "\uFEFFE-mail;Plan;Total payé;Actif\nJean@Example.com;Grow;97,5;true\nmauvais;Start;1;false\n";
     const records = await csvSource.pull({ content: csv }, mockFetch(() => ({ body: {} })).deps);
     expect(records).toEqual([{ email: "jean@example.com", attrs: { plan: "Grow", total_paye: 97.5, actif: true } }]);
+  });
+});
+
+describe("Resend connector (simulated HTTP)", () => {
+  it("a single recipient, idempotency key, transient errors recognized", async () => {
+    const { deps, calls } = mockFetch(() => ({ body: { id: "re_1" } }));
+    const res = await resendSender.send(
+      { apiKey: "re_key" },
+      { to: "a@example.com", from: "News <n@example.com>", subject: "S", html: "<p>x</p>", text: "x", idempotencyKey: "nl1:a@example.com" },
+      deps,
+    );
+    expect(res.messageId).toBe("re_1");
+    const body = JSON.parse(String(calls[0].init.body));
+    expect(body.to).toEqual(["a@example.com"]);
+    expect((calls[0].init.headers as any)["Idempotency-Key"]).toBe("nl1:a@example.com");
+    const rate = mockFetch(() => ({ status: 429, body: { message: "slow down" } }));
+    await expect(
+      resendSender.send({ apiKey: "k" }, { to: "a@example.com", from: "f@e.co", subject: "", html: "", text: "", idempotencyKey: "k" }, rate.deps),
+    ).rejects.toMatchObject({ transient: true });
   });
 });
 

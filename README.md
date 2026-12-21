@@ -51,6 +51,7 @@ per contact.
 | Tool | Mode |
 |---|---|
 | Amazon SES | one email per contact |
+| Resend | one email per contact |
 
 The registry of integrations and their capabilities is `shared/integrations.ts`; the interface adapts to it.
 

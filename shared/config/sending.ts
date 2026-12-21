@@ -130,6 +130,15 @@ export type ContactStatus = (typeof CONTACT_STATUSES)[number];
 
 // Addresses and batch sizes of third-party APIs (read in their official documentation, December 2026).
 export const PROVIDERS = {
+  resend: {
+    apiBase: "https://api.resend.com",
+    userAgent: `${PRODUCT.slug}/0.2`,
+    pageSize: 100,
+    metricsIds: 100,
+    pastCampaigns: 3,
+    readsPerSecond: 8,
+    trackingDomainsChecked: 5,
+  },
   // maxContacts: contacts read from the SES contact list, at most (cap of 200,000 per source).
   ses: { suppressionPage: 1000, contactsPage: 1000, identitiesPage: 1000, maxContacts: 200_000 },
   stripe: { apiBase: "https://api.stripe.com/v1", pageSize: 100 },
