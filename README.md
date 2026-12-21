@@ -1,0 +1,77 @@
+# Mailfit
+
+Mailfit is a layer on top of your newsletter tool. It reads your contacts and the data you connect (payments,
+product usage, CRM), sorts the contacts into groups of readers, and has an AI write one version of the newsletter for
+each group. Sending still goes through your own tool, or directly through Amazon SES or Resend.
+
+## Quick start
+
+Requirements:
+
+| Tool | Version |
+|---|---|
+| Node.js | 26.x (see `.nvmrc`) |
+| npm | the one shipped with Node.js 26 |
+| A C/C++ toolchain | only if npm cannot download a prebuilt `better-sqlite3` for your platform |
+
+```sh
+git clone https://github.com/Mailfit-ai/Mailfit.ai.git mailfit
+cd mailfit
+npm ci
+npm run setup
+npm run dev
+```
+
+`npm run setup` creates `.env` with fresh secrets (`npm run dev` runs it too when `.env` is missing). `npm run dev` starts two servers, both on 127.0.0.1 only:
+
+| Server | Address |
+|---|---|
+| Interface | http://127.0.0.1:5311 |
+| API | http://127.0.0.1:5310 |
+
+Set `API_PORT`, `WEB_PORT` and `PUBLIC_URL` to use other ports.
+
+### Try it without any key
+
+No API key is needed to explore the product:
+
+1. Open http://127.0.0.1:5311 and create your account with the name of your organization. The first account
+   owns the installation: sign-up closes behind it (teammates join by invitation link), and no address
+   confirmation is asked.
+2. Click "Try with sample data". This loads a fictional company with `@example.com` contacts, past campaigns
+   and simulated statistics. Nothing is sent.
+3. Without an AI setting, the AI answers with recorded replies (demo mode), so the whole newsletter flow works
+   offline. Transactional emails and turning a workflow on need Amazon SES or Resend. Part of the sample data is in French.
+
+## Integrations
+
+Sending tools. Mailfit uses the mode the tool supports: one campaign per group, drafts to review, or one email
+per contact.
+
+| Tool | Mode |
+|---|---|
+| Amazon SES | one email per contact |
+
+The registry of integrations and their capabilities is `shared/integrations.ts`; the interface adapts to it.
+
+## Architecture in ten lines
+
+1. `shared/`: configuration tables, types, messages and the integration registry, used by both sides.
+2. `server/`: a Fastify API on SQLite (better-sqlite3 and Drizzle), one folder per domain.
+3. `server/accounts/`, `server/auth/`: accounts, organizations, workspaces and teams with Better Auth.
+4. `server/connectors/`: one file per sending tool (`platforms/`) and per data source (`sources/`).
+5. `server/cohorts/`, `server/graph/`, `server/intelligence/`: groups of readers, the contact graph, memory and context.
+6. `server/ai/`: the AI provider (any OpenAI-compatible service, Anthropic, OpenRouter, `claude -p` or recorded
+   replies) and its prompts.
+7. `server/render/`, `server/sending/`: email rendering and checks, then sending by campaign or one by one.
+9. `web/src/`: the React interface (Vite, Tailwind, shadcn components), texts in `web/src/i18n/`.
+10. `tests/`: Vitest suites; `scripts/e2e.ts` drives a headless Chrome through the whole flow.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | API and interface with hot reload |
+| `npm test` | test suite |
+| `npm run typecheck` | TypeScript, no emit |
+| `npm run build` | production build of the interface into `dist/` |

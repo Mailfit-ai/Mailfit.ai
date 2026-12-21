@@ -1,0 +1,67 @@
+import Fastify, { type FastifyInstance } from "fastify";
+import { ANALYTICS, LIMITS } from "../shared/config.js";
+import { redactUrl } from "../shared/analytics.js";
+import type { Services } from "./context.js";
+// What every request goes through, Better Auth, the request context, routes without a session.
+import { registerHttpHooks } from "./http/hooks.js";
+import { registerAuthRoutes } from "./auth/routes.js";
+import { createRoute } from "./http/context.js";
+import { registerPublicRoutes } from "./http/public-routes.js";
+// One routes file per domain (server/<domain>/routes.ts).
+import { registerAccountRoutes } from "./accounts/routes.js";
+import { registerConnectionRoutes } from "./connections/routes.js";
+import { registerNewsletterRoutes } from "./newsletters/routes.js";
+import { registerAudienceRoutes } from "./audience/routes.js";
+import { registerSendingPublicRoutes, registerSendingRoutes } from "./sending/routes.js";
+
+// The application: hooks, then the routes of each domain, in a fixed order (the route list and the isolation test
+// read it). Each domain registers its own routes with the `route` helper (verified context, server/http/context.ts).
+
+// interfaceDir: the built interface to serve as well (self edition on a server, server/http/interface.ts).
+export function buildApp(s: Services, opts: { logger?: boolean; interfaceDir?: string } = {}): FastifyInstance {
+  const app = Fastify({
+    // With PostHog: standard output (journald) stays the same, a masked copy goes to PostHog Logs.
+    logger: opts.logger
+      ? {
+          level: "info",
+          redact: ["req.headers.authorization", "req.headers.cookie", "req.body"],
+          // Addresses that carry a token or a secret in their path (unsubscribe page, workflow incoming address):
+          // the path is masked before it is written.
+          serializers: {
+            req: (req: { method: string; url: string; ip?: string }) => ({
+              method: req.method,
+              url: redactUrl(req.url, ANALYTICS.readerPaths),
+              remoteAddress: req.ip,
+            }),
+          },
+        }
+      : false,
+    // Low limit by default; the import routes raise it one by one.
+    bodyLimit: LIMITS.bodyBytes,
+    // Client IP address: the one of the connection, except behind a declared proxy (TRUST_PROXY).
+    trustProxy: s.runtime.trustProxy === false ? false : s.runtime.trustProxy,
+  });
+  // List of registered routes (the isolation test tries them all, one by one).
+  const routeList: { method: string; url: string }[] = [];
+  app.addHook("onRoute", (r) => {
+    for (const m of [r.method].flat()) if (m !== "HEAD") routeList.push({ method: String(m), url: r.url });
+  });
+  app.decorate("routeList", routeList);
+  // False with MAIL_DRIVER=off (no product email): the interface reads it in /api/meta.
+  const productEmail = s.mail?.enabled !== false;
+
+  registerHttpHooks(app, s, opts);
+  registerAuthRoutes(app, s, productEmail);
+  const route = createRoute(app, s);
+  registerPublicRoutes(app, s, productEmail);
+  // Account and organization, team and clients, preferences, plan, export, newsletter list, email log.
+  registerAccountRoutes(app, s, route);
+  registerConnectionRoutes(route);
+  registerNewsletterRoutes(route);
+  registerAudienceRoutes(route);
+  registerSendingRoutes(route);
+  // Hosted unsubscribe and provider notifications (no session, raw body).
+  registerSendingPublicRoutes(app, s);
+
+  return app;
+}

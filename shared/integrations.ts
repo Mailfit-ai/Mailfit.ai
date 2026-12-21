@@ -1,0 +1,340 @@
+// Central catalog of integrations: identifiers, connection fields and real capabilities.
+// Capabilities come from each provider's official documentation (read in December 2026).
+// The interface adapts to these capabilities; a test checks that every server connector respects them.
+// Texts (display names, steps to find the key) live in web/src/i18n/fr.ts.
+
+export interface FieldSpec {
+  key: string;
+  type: "text" | "secret" | "textarea" | "number" | "file" | "select";
+  required: boolean;
+  default?: string;
+  // Closed choice: the server rejects any other value.
+  options?: string[];
+  // Required format (regular expression), checked by the server.
+  pattern?: string;
+  // The field decides where secrets go (host, region): if it changes, the secrets must be entered again.
+  destination?: boolean;
+  // Secondary setting: folded under "Réglages avancés" (Advanced settings) on the connection screen.
+  advanced?: boolean;
+}
+
+// Where the client finds their key and the provider's documentation (public addresses, read on 21/12/2026).
+// Texts (steps, permissions) live in web/src/i18n/fr.ts; here, only the links.
+interface ProviderLinks {
+  // Provider page where the key is created.
+  key?: string;
+  // Documentation page that describes the permissions or the connection.
+  docs: string;
+  // Page where you set what is often missing (open tracking, configuration set, domain).
+  setup?: string;
+}
+
+// Syntax of a provider's merge fields, described as templates: adding a provider needs
+// no code in the renderer (server/render/merge.ts reads this table).
+// {field}: field name at the provider; {lead}: whitespace before the tag; {fallback}: fallback value.
+export interface MergeSyntax {
+  field: string;
+  conditional: string;
+  // Case of field names at the provider.
+  case: "upper" | "lower" | "asIs";
+  // Maximum length of a field name (beyond it, the field is not translated and takes its fallback).
+  maxNameLength?: number;
+  firstName: string;
+  email: string;
+  // Product names translated to the provider's names.
+  rename?: Record<string, string>;
+}
+
+export const MERGE_SYNTAXES: Record<string, MergeSyntax> = {
+};
+
+export const STAT_KEYS = ["sent", "delivered", "opens", "clicks", "unsubscribes", "bounces"] as const;
+export type StatKey = (typeof STAT_KEYS)[number];
+
+// campaigns: one list and one campaign per cohort, sent by the provider.
+// direct: one email per person, sent through the provider's API.
+// manual: the product prepares lists and drafts, the user clicks "Envoyer" (Send) at the provider.
+type SendMode = "campaigns" | "direct" | "manual";
+
+// Who handles each function of a newsletter tool (CONCEPTION.md, section 2). The interface and the engine
+// read these keys, never the provider's name.
+export interface DeliveryCapabilities {
+  // provider: the subscriber list lives at the provider; ours: the workspace's contact book.
+  audience: "provider" | "ours";
+  // providerTag: provider tag, the provider handles everything; ours: our hosted page, one-click headers, our exclusions.
+  unsubscribe: "providerTag" | "ours";
+  // provider: the provider itself drops bounces and complaints; webhook: received by notification, excluded by us.
+  bounces: "provider" | "webhook";
+  // read: the API returns verified senders (offered as choices); none: free input.
+  senders: "read" | "none";
+  // separate: reply-to address distinct from the sender; sameAsFrom: the provider has none.
+  replyTo: "separate" | "sameAsFrom";
+  // Merge field syntax: a MERGE_SYNTAXES key, translated at render time; ours = replaced by us,
+  // recipient by recipient.
+  mergeTags: string;
+  // Campaigns mode: the provider's unsubscribe tag, replaced by the provider at send time.
+  unsubscribeTag?: string;
+  // Opens and clicks only come back if the client enabled tracking at the provider
+  // (Resend: on the domain; SES: OPEN and CLICK events of the configuration set).
+  trackingNeedsSetting?: boolean;
+  images: "provider" | "ours";
+  // stats: statistics read through the API; webhook: received by notification; none.
+  tracking: "stats" | "webhook" | "none";
+  // ours: scheduling, throughput and pause handled by us.
+  scheduling: "provider" | "ours";
+  // Throughput: read from the account (account) or documented value (perSecond).
+  rateLimit: { source: "account" | "documented" | "provider"; perSecond?: number };
+  // Notifications (bounces, complaints, opens, clicks): how the client plugs them in.
+  // basic: username and password in the URL (Postmark, Mailjet: they have no signature);
+  // ecdsa: public verification key (SendGrid); hmac: signing key (Mailgun).
+  webhook: "sns" | "svix" | "basic" | "ecdsa" | "hmac" | "none";
+  // Local edition without a public address: what the provider covers of what would otherwise point to this
+  // computer (server/sending/local-address.ts). A missing key: not covered, a real send is blocked.
+  withoutPublicAddress?: LocalCoverage;
+}
+
+export interface LocalCoverage {
+  // The provider writes the unsubscribe link in place of `tag` (at most maxTags times in the email) and the
+  // one-click headers, and hosts the page; Mailfit reads the unsubscribed people back (direct.hostedUnsubscribes).
+  unsubscribe?: { tag: string; maxTags: number };
+  // Bounces and complaints read back through the API, without notifications (direct.suppressions).
+  bounces?: "polled";
+  // Uploaded images embedded as attachments referenced by content id; maxEmailBytes: the provider's cap for one
+  // email, attachments encoded.
+  images?: { maxEmailBytes: number };
+}
+
+interface PlatformCapabilities {
+  // yes: always; optional: only if the tool also stores the contacts; no: never.
+  readAudience: "yes" | "optional" | "no";
+  readUnsubscribed: boolean;
+  // html: the HTML of past campaigns; text: only the text; no: nothing.
+  pastCampaigns: "html" | "text" | "no";
+  send: SendMode;
+  sendTest: boolean;
+  // Statistics the API returns for a send. The others show as "non disponible chez …" (not available at …).
+  stats: StatKey[];
+  delivery: DeliveryCapabilities;
+}
+
+// A provider's DNS signatures: what its setup leaves in the client's DNS. Used to detect the
+// sending tool at signup (server/dns/detect.ts, `npm run detect`). Weight: 3 = proof specific to this
+// provider, 2 = strong, 1 = hint shared with another provider (decided by the other signs).
+// Collected on 21/12/2026 from the providers' documentation and their own domains (JOURNAL.md).
+export interface DnsSignature {
+  // SPF include fragments ("include:amazonses.com"), looked for in the SPF of the domain and the sending subdomains.
+  spf: { contains: string; weight: number }[];
+  // Known DKIM selectors: TXT or CNAME at <selector>._domainkey.<domain>; expected CNAME target if given.
+  dkim: { selector: string; cnameContains?: string; weight: number }[];
+  // MX of a sending subdomain (bounce return): host fragments.
+  mx: { contains: string; weight: number }[];
+  // Domain verification TXT ("brevo-code:").
+  txt: { startsWith: string; weight: number }[];
+  // Proof without which the provider is not selected (Resend always publishes its key at resend._domainkey:
+  // without it, shared SES signs point to SES).
+  requires?: "dkim";
+}
+
+// soon: described in the registry, without a connector; shown as "bientôt" (soon) and not connectable.
+// beta: connector written from the documentation, never tried on a real account. Open to everyone, without a mark on screen,
+// except an entry marked closedBeta (CLOSED beta): connectable only by the organizations in BETA_ORGS (betaOpenFor,
+// server/connections/closed-beta.ts); the others see it as "bientôt" (soon) (ask to be notified).
+type Availability = "available" | "soon" | "beta";
+
+// Release state of a registry entry. closedBeta only makes sense with availability "beta": CLOSED beta, reserved
+// for the organizations in BETA_ORGS (tools that send real emails). Without it, the beta is open to everyone.
+// unverified: connector written from the documentation, never tried on a real account. Shown NOWHERE
+// (removed from /api/meta); only sent in the connectors' PostHog events ("unverified" property).
+export interface Released {
+  availability?: Availability;
+  closedBeta?: boolean;
+  unverified?: boolean;
+}
+
+// Logo: brand identifier in the shared library of official logos (brand/logos/manifest.json),
+// when it differs from the integration identifier; a brand without a logo shows as a tile with its initial.
+export interface PlatformSpec extends Released {
+  id: string;
+  kind: "platform";
+  logo?: string;
+  fields: FieldSpec[];
+  capabilities: PlatformCapabilities;
+  dns?: DnsSignature;
+  example?: boolean;
+  links?: ProviderLinks;
+  // Rank in the home page grid: featured tools first (1, 2…), then the other available ones
+  // in registry order, then the ones "in beta" or never tried (unverified).
+  featured?: number;
+}
+
+// What a source brings, for the interface ("what we read"): attributes produced by the connector.
+export interface SourceSpec extends Released {
+  id: string;
+  kind: "source";
+  logo?: string;
+  fields: FieldSpec[];
+  example?: boolean;
+  links?: ProviderLinks;
+  // The source can list its collections and fields (helps choose fields, without reading anything else).
+  discover?: boolean;
+  // Online store: its customers are buyers, never subscribers just because they bought something. Only those who
+  // accept marketing emails (COMMERCE.attrs.consent) can join the audience.
+  commerce?: boolean;
+}
+
+// Regions where Amazon SES is available (docs.aws.amazon.com/general/latest/gr/ses.html, read on 21/12/2026).
+const SES_REGIONS = [
+  "eu-west-3",
+  "eu-west-1",
+  "eu-west-2",
+  "eu-central-1",
+  "eu-central-2",
+  "eu-north-1",
+  "eu-south-1",
+  "eu-south-2",
+  "us-east-1",
+  "us-east-2",
+  "us-west-1",
+  "us-west-2",
+  "ca-central-1",
+  "ca-west-1",
+  "mx-central-1",
+  "sa-east-1",
+  "af-south-1",
+  "il-central-1",
+  "me-south-1",
+  "ap-east-2",
+  "ap-northeast-1",
+  "ap-northeast-2",
+  "ap-northeast-3",
+  "ap-south-1",
+  "ap-south-2",
+  "ap-southeast-1",
+  "ap-southeast-2",
+  "ap-southeast-3",
+  "ap-southeast-4",
+  "ap-southeast-5",
+  "ap-southeast-6",
+  "ap-southeast-7",
+  "us-gov-east-1",
+  "us-gov-west-1",
+];
+
+export const PLATFORMS: PlatformSpec[] = [
+  {
+    id: "ses",
+    kind: "platform",
+    featured: 1,
+    // Amazon SES: SPF amazonses.com, MX feedback-smtp.<region>.amazonses.com on the MAIL FROM domain. The Easy DKIM
+    // CNAMEs (<token>._domainkey) cannot be guessed. Resend also sends through SES: these signs are shared
+    // (weight 1) and the "resend" selector decides.
+    dns: {
+      spf: [{ contains: "amazonses.com", weight: 1 }],
+      dkim: [],
+      mx: [{ contains: "amazonses.com", weight: 1 }],
+      txt: [{ startsWith: "amazonses:", weight: 2 }],
+    },
+    links: {
+      key: "https://console.aws.amazon.com/iam/home#/users",
+      docs: "https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonsimpleemailservicev2.html",
+      setup: "https://docs.aws.amazon.com/ses/latest/dg/configure-sns-notifications.html",
+    },
+    fields: [
+      { key: "accessKeyId", type: "secret", required: true },
+      { key: "secretAccessKey", type: "secret", required: true },
+      { key: "region", type: "select", required: true, default: "eu-west-3", options: SES_REGIONS, destination: true },
+      // SES configuration set that publishes events (bounces, complaints, opens, clicks) to SNS.
+      { key: "configurationSet", type: "text", required: false, pattern: "^[A-Za-z0-9_-]{0,64}$" },
+      { key: "contactListName", type: "text", required: false, pattern: "^[A-Za-z0-9_-]{0,64}$", advanced: true },
+      { key: "maxPerSecond", type: "number", required: false, pattern: "^\\d{0,5}$", advanced: true },
+    ],
+    capabilities: {
+      readAudience: "optional",
+      readUnsubscribed: true,
+      pastCampaigns: "no",
+      send: "direct",
+      sendTest: true,
+      stats: [],
+      delivery: {
+        audience: "ours",
+        unsubscribe: "ours",
+        bounces: "webhook",
+        senders: "read",
+        replyTo: "separate",
+        mergeTags: "ours",
+        images: "ours",
+        tracking: "webhook",
+        trackingNeedsSetting: true,
+        scheduling: "ours",
+        rateLimit: { source: "account" },
+        webhook: "sns",
+      },
+    },
+  },
+];
+
+export const SOURCES: SourceSpec[] = [
+  {
+    id: "posthog",
+    kind: "source",
+    links: { key: "https://eu.posthog.com/settings/user-api-keys", docs: "https://posthog.com/docs/api/queries" },
+    fields: [
+      { key: "apiKey", type: "secret", required: true },
+      { key: "projectId", type: "text", required: true, pattern: "^\\d{1,12}$" },
+      {
+        key: "host",
+        type: "select",
+        required: false,
+        default: "https://eu.posthog.com",
+        options: ["https://eu.posthog.com", "https://us.posthog.com"],
+        destination: true,
+      },
+    ],
+  },
+];
+
+// Integrations that can be connected. Closed beta (closedBeta): only if the organization is allowed
+// (ctx.betaOpen, read by betaOpenFor on the server). Second argument as an object: safe when the function is used as a
+// filter (index).
+export function isConnectable(spec: Released, ctx?: { betaOpen?: boolean }): boolean {
+  if (spec.availability === "soon") return false;
+  if (spec.availability === "beta" && spec.closedBeta) return ctx?.betaOpen === true;
+  return true;
+}
+
+// The integration has a server-side connector (available, in open or closed beta).
+export function hasConnector(spec: Released): boolean {
+  return spec.availability !== "soon";
+}
+
+export function platformSpec(id: string): PlatformSpec | undefined {
+  return PLATFORMS.find((p) => p.id === id);
+}
+
+export function sourceSpec(id: string): SourceSpec | undefined {
+  return SOURCES.find((s) => s.id === id);
+}
+
+// Source of an online store (consent rule: a purchase never counts as a signup).
+export function isCommerceSource(id: string): boolean {
+  return !!sourceSpec(id)?.commerce;
+}
+
+export function integrationSpec(id: string): PlatformSpec | SourceSpec | undefined {
+  return platformSpec(id) ?? sourceSpec(id);
+}
+
+// Display order of integrations (home page and Settings grids): featured, other available ones,
+// then "in beta" and those never tried on a real account. Stable sort: at equal rank, registry order.
+// Provider of the example data (tool or source).
+export function isExampleProvider(id: string): boolean {
+  return !!integrationSpec(id)?.example;
+}
+
+// ctx: same meaning as for isConnectable (a closed beta open to the organization is ranked with the betas).
+export function displayOrder<S extends PlatformSpec | SourceSpec>(specs: S[], ctx?: { betaOpen?: boolean }): S[] {
+  const rank = (s: S) => ("featured" in s ? (s.featured ?? 0) : 0);
+  // Beta, or never tried on a real account (unverified, without a label): after the other available ones.
+  const group = (s: S) => (!isConnectable(s, ctx) ? 3 : s.availability === "beta" || s.unverified ? 2 : rank(s) ? 0 : 1);
+  return [...specs].sort((a, b) => group(a) - group(b) || rank(a) - rank(b));
+}

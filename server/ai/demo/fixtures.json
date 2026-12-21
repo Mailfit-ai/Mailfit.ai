@@ -1,0 +1,2461 @@
+{
+  "brand-profile": {
+    "example": {
+      "brandName": "Société Exemple",
+      "colors": {
+        "accent": "#0f766e",
+        "background": "#f3f6f6",
+        "card": "#ffffff",
+        "footer": "#f3f6f6",
+        "text": "#334443",
+        "textMuted": "#6b7b7a",
+        "heading": "#0b1f1e",
+        "border": "#dfe7e7",
+        "calloutBg": "#f3f6f6"
+      },
+      "fontFamily": "Helvetica,Arial,sans-serif",
+      "structure": {
+        "header": "Nom de la marque en haut, suivi d'un titre court qui annonce le sujet de l'envoi.",
+        "card": "Carte blanche centrée sur un fond gris très clair, qui contient le message et les points clés.",
+        "button": "Un seul bouton plein de couleur verte, avec un libellé court à l'action (Voir les nouveautés, Je m'inscris).",
+        "footer": "Raison sociale et adresse postale, suivies d'un lien de désinscription."
+      },
+      "tone": "Ton direct, chaleureux et professionnel, avec un vouvoiement constant. Les phrases sont courtes et centrées sur le bénéfice concret pour le lecteur. Les messages restent brefs et rassurants, sans emphase.",
+      "greeting": "Bonjour {{prenom}},",
+      "signOff": "L'équipe Société Exemple",
+      "formulas": [
+        "Bonjour {{prenom}},",
+        "Bonne semaine,",
+        "À très vite,",
+        "À jeudi,",
+        "Questions bienvenues.",
+        "Il ne prend que deux minutes à parcourir.",
+        "Le replay est envoyé à tous les inscrits."
+      ],
+      "footerText": "Société Exemple, 1 rue de l'Exemple, 75000 Paris.",
+      "writingRules": "- Commencer par « Bonjour {{prenom}}, » sur sa propre ligne.\n- Vouvoyer le lecteur.\n- Écrire des phrases courtes, une idée par phrase.\n- Annoncer le bénéfice concret ou la durée (« Elles vous font gagner du temps », « deux minutes »).\n- Lister les points clés en une ligne chacun, sans jargon.\n- Terminer par une courte formule de départ adaptée au contexte (« Bonne semaine, », « À très vite, », « À jeudi, »), puis la signature « L'équipe Société Exemple ».\n- Proposer une seule action par envoi, avec un libellé de bouton court et explicite.\n- Ne pas utiliser de tiret long."
+    }
+  },
+  "chat": {
+    "turn1": {
+      "reply": "J'ai enregistré le brief et proposé ces groupes : anglophones, anciens abonnés, équipes et utilisateurs Essentiel. Une question est à trancher : l'export CSV est-il disponible dans toutes les offres ? Pour les modèles partagés, je m'appuie sur la mémoire de l'espace : ils sont inclus dans toutes les offres, Essentiel compris.",
+      "actions": [
+        {
+          "tool": "set_brief",
+          "input": {
+            "text": "Annoncer les deux nouveautés de décembre : les modèles partagés entre collègues et l'export CSV en un clic. Les modèles partagés sont inclus dans toutes les offres, Essentiel compris. Une version en français et une version en anglais pour les lecteurs anglophones. Lien principal : https://example.com/nouveautes",
+            "mainLink": "https://example.com/nouveautes",
+            "languages": [
+              "fr",
+              "en"
+            ]
+          }
+        },
+        {
+          "tool": "set_category",
+          "input": {
+            "category": "Nouveautés du produit"
+          }
+        },
+        {
+          "tool": "propose_cohorts",
+          "input": {
+            "cohorts": [
+              {
+                "id": "anglophones",
+                "name": "Anglophones",
+                "angle": "Présenter les deux nouveautés (modèles partagés entre collègues, export CSV en un clic) en anglais, de façon simple et directe, avec le lien vers les nouveautés.",
+                "groups": [
+                  [
+                    {
+                      "attr": "language",
+                      "op": "eq",
+                      "values": [
+                        "en"
+                      ]
+                    }
+                  ]
+                ],
+                "differences": [
+                  {
+                    "aspect": "language",
+                    "text": "En anglais"
+                  },
+                  {
+                    "aspect": "tone",
+                    "text": "Simple et direct"
+                  }
+                ],
+                "closest": null
+              },
+              {
+                "id": "anciens-abonnes",
+                "name": "Anciens abonnés",
+                "angle": "Leur faire découvrir ce qui a été ajouté depuis leur départ, sans pression ni promesse non confirmée, et les inviter à regarder les nouveautés.",
+                "groups": [
+                  [
+                    {
+                      "attr": "subscription_status",
+                      "op": "eq",
+                      "values": [
+                        "canceled"
+                      ]
+                    }
+                  ]
+                ],
+                "differences": [
+                  {
+                    "aspect": "angle",
+                    "text": "Ce qui a changé depuis leur départ"
+                  },
+                  {
+                    "aspect": "tone",
+                    "text": "Sans pression"
+                  }
+                ],
+                "closest": "essentiel"
+              },
+              {
+                "id": "equipes",
+                "name": "Équipes à plusieurs",
+                "angle": "Mettre en avant les modèles partagés entre collègues : tout le monde part des mêmes modèles. Ajouter l'export CSV en un clic comme second gain de temps.",
+                "groups": [
+                  [
+                    {
+                      "attr": "seats",
+                      "op": "gte",
+                      "values": [
+                        "2"
+                      ]
+                    }
+                  ]
+                ],
+                "differences": [
+                  {
+                    "aspect": "argument",
+                    "text": "Les modèles partagés d'abord : toute l'équipe part des mêmes"
+                  }
+                ],
+                "closest": "essentiel"
+              },
+              {
+                "id": "essentiel",
+                "name": "Offre Essentiel",
+                "angle": "Rappeler que les modèles partagés sont inclus dans leur offre, puis présenter l'export CSV en un clic comme un gain de temps au quotidien.",
+                "groups": [
+                  [
+                    {
+                      "attr": "plan",
+                      "op": "eq",
+                      "values": [
+                        "Essentiel"
+                      ]
+                    }
+                  ]
+                ],
+                "differences": [
+                  {
+                    "aspect": "offer",
+                    "text": "Rappel : les modèles partagés sont inclus dans Essentiel"
+                  },
+                  {
+                    "aspect": "argument",
+                    "text": "L'export CSV comme gain de temps au quotidien"
+                  }
+                ],
+                "closest": "equipes"
+              }
+            ],
+            "fallbackAngle": "Présenter simplement les deux nouveautés de décembre, les modèles partagés entre collègues et l'export CSV en un clic, avec le lien vers les nouveautés.",
+            "questions": [
+              {
+                "id": "csv-offres",
+                "cohortIds": [
+                  "equipes",
+                  "essentiel",
+                  "anciens-abonnes"
+                ],
+                "question": "L'export CSV en un clic est-il disponible dans toutes les offres (Essentiel, Pro, Équipe) ou seulement dans certaines ?",
+                "why": "Je ne dois pas promettre l'export CSV à des lecteurs dont l'offre ne l'inclurait pas."
+              }
+            ],
+            "countReason": "Les anglophones lisent en anglais, et chaque situation d'abonnement gagne autre chose avec ces nouveautés. Au-delà, les textes se répéteraient.",
+            "axis": {
+              "ids": [
+                "t:f-plan",
+                "t:f-language"
+              ],
+              "reason": "Je décline par offre souscrite, et par langue pour les lecteurs anglophones : une équipe, un client Essentiel et un ancien abonné ne gagnent pas la même chose avec ces nouveautés."
+            },
+            "otherAxes": [
+              {
+                "id": "t:f-sessions_30d",
+                "reason": "Par usage du produit : plus utile pour une relance que pour une annonce.",
+                "discarded": false
+              },
+              {
+                "id": "t:f-customer_since",
+                "reason": "Par ancienneté : les nouveautés sont les mêmes pour tous.",
+                "discarded": false
+              },
+              {
+                "id": "t:f-country",
+                "reason": "Le pays ne change rien à cette annonce : les nouveautés sont les mêmes partout.",
+                "discarded": true
+              },
+              {
+                "id": "t:f-total_paid",
+                "reason": "Le montant payé ne change pas ce qu'on dit des modèles partagés ni de l'export.",
+                "discarded": true
+              },
+              {
+                "id": "t:f-subscribed_at",
+                "reason": "L'ancienneté d'inscription à la newsletter ne change rien au message.",
+                "discarded": true
+              }
+            ],
+            "fallbackDifferences": [
+              {
+                "aspect": "angle",
+                "text": "Les deux nouveautés, présentées simplement"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "turn2": {
+      "reply": "J'ai enregistré votre réponse : l'export CSV est disponible dans toutes les offres. J'écris maintenant les versions, avec les anciens abonnés sans aucune offre. Il s'agit d'une consigne que vous pourriez vouloir garder pour vos prochaines newsletters, je vous la propose à valider d'un clic, ainsi que la disponibilité de l'export CSV.",
+      "actions": [
+        {
+          "tool": "answer_questions",
+          "input": {
+            "answers": [
+              {
+                "questionId": "csv-offres",
+                "answer": "L'export CSV en un clic est disponible dans toutes les offres (Essentiel, Pro, Équipe)."
+              }
+            ]
+          }
+        },
+        {
+          "tool": "write_versions",
+          "input": {
+            "cohortIds": []
+          }
+        },
+        {
+          "tool": "propose_memory",
+          "input": {
+            "items": [
+              {
+                "kind": "fact",
+                "text": "L'export CSV en un clic est disponible dans toutes les offres (Essentiel, Pro, Équipe)."
+              },
+              {
+                "kind": "rule",
+                "text": "Aux anciens abonnés (statut résilié), on ne fait jamais aucune offre."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "write-version": {
+    "resilies": {
+      "subject": "Deux nouveautés de décembre à découvrir",
+      "preheader": "Modèles partagés et export CSV : voyez ce qui a changé.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Vous avez quitté Société Exemple, et voici ce qui a changé depuis : deux nouveautés de décembre sont présentées sur [la page des nouveautés](https://example.com/nouveautes).",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "paragraph",
+          "text": "Elles vous font gagner du temps au quotidien :",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "list",
+          "text": "",
+          "title": "",
+          "url": "",
+          "items": [
+            "**Modèles partagés** : vos collègues et vous utilisez les mêmes modèles.",
+            "**Export CSV en un clic** : vos données s'exportent en une seule action."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Il ne prend que deux minutes à parcourir.",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "button",
+          "text": "Voir les nouveautés",
+          "title": "",
+          "url": "https://example.com/nouveautes",
+          "items": []
+        },
+        {
+          "type": "paragraph",
+          "text": "Retrouvez tout ici : https://example.com/nouveautes",
+          "title": "",
+          "url": "",
+          "items": []
+        }
+      ]
+    },
+    "equipes": {
+      "subject": "Vos modèles partagés entre collègues, et l'export CSV en un clic",
+      "preheader": "Deux nouveautés de décembre pour gagner du temps à plusieurs.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Votre équipe peut désormais partir des mêmes modèles : découvrez les [nouveautés de décembre](https://example.com/nouveautes).",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "heading",
+          "text": "Modèles partagés entre collègues",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "paragraph",
+          "text": "Plus besoin de recréer chacun ses modèles dans son coin. Tout le monde utilise les mêmes, et vous gagnez du temps. Les modèles partagés sont inclus dans toutes les offres, Essentiel compris.",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "heading",
+          "text": "Export CSV en un clic",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "paragraph",
+          "text": "Second gain de temps : vous exportez vos données en CSV en un seul clic. Cette fonction est disponible dans toutes les offres, Essentiel, Pro et Équipe.",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "button",
+          "text": "Voir les nouveautés",
+          "title": "",
+          "url": "https://example.com/nouveautes",
+          "items": []
+        }
+      ],
+      "greeting": "",
+      "signOff": ""
+    },
+    "anglophones": {
+      "subject": "Two new features for you: shared templates and one-click CSV export",
+      "preheader": "Share templates with your colleagues and export your data to CSV in one click.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Our two December updates are live, and you can see them all on [our new features page](https://example.com/nouveautes). Both are designed to save you time.",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "list",
+          "text": "",
+          "title": "",
+          "url": "",
+          "items": [
+            "**Shared templates:** use the same templates as your colleagues. They are included in every plan, Essentiel too.",
+            "**One-click CSV export:** export your data in a single click. It is available in every plan: Essentiel, Pro and Équipe."
+          ]
+        },
+        {
+          "type": "button",
+          "text": "See the new features",
+          "title": "",
+          "url": "https://example.com/nouveautes",
+          "items": []
+        },
+        {
+          "type": "paragraph",
+          "text": "Questions welcome.",
+          "title": "",
+          "url": "",
+          "items": []
+        }
+      ],
+      "greeting": "Hello {{prenom}},",
+      "signOff": "Have a great week,\nThe Société Exemple team"
+    },
+    "tous-les-autres": {
+      "subject": "Deux nouveautés de décembre pour vous faire gagner du temps",
+      "preheader": "Modèles partagés entre collègues et export CSV en un clic.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Deux nouveautés de décembre vous font gagner du temps, et vous les trouvez toutes sur [la page des nouveautés](https://example.com/nouveautes).",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "list",
+          "text": "",
+          "title": "",
+          "url": "",
+          "items": [
+            "**Modèles partagés entre collègues** : toute l'équipe peut utiliser les mêmes modèles. Ils sont inclus dans toutes les offres, Essentiel compris.",
+            "**Export CSV en un clic** : vos données sortent en un geste. Il est disponible dans toutes les offres (Essentiel, Pro, Équipe)."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Aucune démarche particulière n'est demandée. Questions bienvenues.",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "button",
+          "text": "Découvrir les nouveautés",
+          "title": "",
+          "url": "https://example.com/nouveautes",
+          "items": []
+        }
+      ],
+      "greeting": "",
+      "signOff": ""
+    },
+    "nouveaux": {
+      "subject": "Deux nouveautés à utiliser dès maintenant",
+      "preheader": "Modèles partagés et export CSV, inclus dans votre offre.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Bonjour {{prenom}},",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "paragraph",
+          "text": "Pour les abonnés récents comme vous, voici deux nouveautés de décembre à essayer dès maintenant : [découvrez-les ici](https://example.com/nouveautes). Elles vous font gagner du temps.",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "list",
+          "text": "Ce qu'elles vous permettent de faire :",
+          "title": "",
+          "url": "",
+          "items": [
+            "**Modèles partagés** : partagez vos modèles avec vos collègues, pour que toute l'équipe travaille avec les mêmes.",
+            "**Export CSV en un clic** : récupérez vos données en un clic."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Les deux sont inclus dans toutes les offres payantes. Rien à activer de votre côté.",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "button",
+          "text": "Découvrir les nouveautés",
+          "title": "",
+          "url": "https://example.com/nouveautes",
+          "items": []
+        },
+        {
+          "type": "paragraph",
+          "text": "Retrouvez le détail ici : https://example.com/nouveautes",
+          "title": "",
+          "url": "",
+          "items": []
+        }
+      ]
+    },
+    "anciens-abonnes": {
+      "subject": "Deux nouveautés depuis votre départ",
+      "preheader": "Modèles partagés entre collègues et export CSV en un clic : découvrez-les à votre rythme.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Depuis votre départ, deux nouveautés sont arrivées, et vous pouvez les découvrir sur [notre page des nouveautés](https://example.com/nouveautes).",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "list",
+          "text": "",
+          "title": "",
+          "url": "",
+          "items": [
+            "**Les modèles partagés entre collègues** : ils sont inclus dans toutes les offres, Essentiel compris.",
+            "**L'export CSV en un clic** : il est disponible dans toutes les offres (Essentiel, Pro, Équipe)."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Aucune obligation, c'est simplement l'occasion de voir ce qui a changé.",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "button",
+          "text": "Voir les nouveautés",
+          "title": "",
+          "url": "https://example.com/nouveautes",
+          "items": []
+        },
+        {
+          "type": "paragraph",
+          "text": "Questions bienvenues.",
+          "title": "",
+          "url": "",
+          "items": []
+        }
+      ],
+      "greeting": "",
+      "signOff": ""
+    },
+    "essentiel": {
+      "subject": "Vos modèles partagés et l'export CSV en un clic",
+      "preheader": "Deux nouveautés de décembre, incluses dans votre offre Essentiel.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Avec l'offre Essentiel, vous profitez déjà des deux nouveautés de décembre : [découvrez-les ici](https://example.com/nouveautes).",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "paragraph",
+          "text": "Les **modèles partagés entre collègues** sont inclus dans votre offre. Vous n'avez rien à changer pour les utiliser.",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "paragraph",
+          "text": "Autre nouveauté, l'**export CSV en un clic**. Elle est aussi disponible dans votre offre et vous fait gagner du temps au quotidien.",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "list",
+          "text": "",
+          "title": "",
+          "url": "",
+          "items": [
+            "Modèles partagés entre collègues, inclus dans Essentiel",
+            "Export CSV en un clic, disponible dans Essentiel"
+          ]
+        },
+        {
+          "type": "button",
+          "text": "Voir les nouveautés",
+          "title": "",
+          "url": "https://example.com/nouveautes",
+          "items": []
+        },
+        {
+          "type": "paragraph",
+          "text": "Questions bienvenues.",
+          "title": "",
+          "url": "",
+          "items": []
+        }
+      ],
+      "greeting": "",
+      "signOff": ""
+    },
+    "version-unique": {
+      "subject": "Les nouveautés de décembre",
+      "preheader": "Modèles partagés et export CSV.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Voici les nouveautés de décembre, à retrouver sur [la page des nouveautés](https://example.com/nouveautes).",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "list",
+          "text": "",
+          "title": "",
+          "url": "",
+          "items": [
+            "**Modèles partagés entre collègues** : toute l'équipe peut utiliser les mêmes modèles. Ils sont inclus dans toutes les offres, Essentiel compris.",
+            "**Export CSV en un clic** : vos données sortent en un geste. Il est disponible dans toutes les offres (Essentiel, Pro, Équipe)."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Aucune démarche particulière n'est demandée. Questions bienvenues.",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "button",
+          "text": "Découvrir les nouveautés",
+          "title": "",
+          "url": "https://example.com/nouveautes",
+          "items": []
+        }
+      ],
+      "greeting": "",
+      "signOff": ""
+    }
+  },
+  "data-map": {
+    "*": {
+      "overview": "Vos données disent surtout quelle offre chacun a, où en est son abonnement et s'il utilise encore le produit. Elles permettent aussi de distinguer les lecteurs qui ne sont pas encore clients.",
+      "levers": [
+        {
+          "key": "offre",
+          "name": "Offre souscrite",
+          "description": "Parler à chacun de son offre : ce qu'elle inclut, ce qu'apporte l'offre au-dessus, et s'adresser autrement à une équipe qu'à un utilisateur seul.",
+          "kind": "offer",
+          "fields": [
+            "plan",
+            "seats"
+          ],
+          "examples": [
+            {
+              "name": "Offre Essentiel",
+              "groups": [
+                [
+                  {
+                    "attr": "plan",
+                    "op": "eq",
+                    "values": [
+                      "Essentiel"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Offres Pro et Équipe",
+              "groups": [
+                [
+                  {
+                    "attr": "plan",
+                    "op": "in",
+                    "values": [
+                      "Pro",
+                      "Équipe"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Équipes de 5 sièges ou plus",
+              "groups": [
+                [
+                  {
+                    "attr": "seats",
+                    "op": "gte",
+                    "values": [
+                      "5"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Pas encore client",
+              "groups": [
+                [
+                  {
+                    "attr": "plan",
+                    "op": "not_exists",
+                    "values": []
+                  }
+                ]
+              ]
+            }
+          ],
+          "confidence": "high",
+          "ambiguities": [
+            {
+              "field": "plan",
+              "question": "Votre champ plan vaut Essentiel, Pro ou Équipe : est-ce bien l'ordre du moins cher au plus cher ?"
+            }
+          ]
+        },
+        {
+          "key": "etat-abonnement",
+          "name": "État de l'abonnement",
+          "description": "Adapter le ton et le message selon que le lecteur est abonné, en essai, en retard de paiement ou parti : accueillir, rassurer, relancer ou reconquérir.",
+          "kind": "payment",
+          "fields": [
+            "subscription_status",
+            "canceled_at"
+          ],
+          "examples": [
+            {
+              "name": "Abonnés actifs",
+              "groups": [
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "eq",
+                    "values": [
+                      "active"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "En période d'essai",
+              "groups": [
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "eq",
+                    "values": [
+                      "trialing"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Paiement à régulariser",
+              "groups": [
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "eq",
+                    "values": [
+                      "past_due"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Résiliés depuis moins de 90 jours",
+              "groups": [
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "eq",
+                    "values": [
+                      "canceled"
+                    ]
+                  },
+                  {
+                    "attr": "canceled_at",
+                    "op": "within_days",
+                    "values": [
+                      "90"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          "confidence": "high",
+          "ambiguities": [
+            {
+              "field": "subscription_status",
+              "question": "Que veut dire le statut past_due chez vous : un paiement en retard, ou un compte suspendu ?"
+            }
+          ]
+        },
+        {
+          "key": "usage-produit",
+          "name": "Usage du produit",
+          "description": "Relancer ceux qui ne sont pas revenus depuis longtemps et mettre en avant la suite logique pour ceux qui utilisent le produit régulièrement.",
+          "kind": "usage",
+          "fields": [
+            "last_seen_at"
+          ],
+          "examples": [
+            {
+              "name": "Vus ce mois-ci",
+              "groups": [
+                [
+                  {
+                    "attr": "last_seen_at",
+                    "op": "within_days",
+                    "values": [
+                      "30"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Moins présents",
+              "groups": [
+                [
+                  {
+                    "attr": "last_seen_at",
+                    "op": "older_than_days",
+                    "values": [
+                      "30"
+                    ]
+                  },
+                  {
+                    "attr": "last_seen_at",
+                    "op": "within_days",
+                    "values": [
+                      "90"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Absents depuis plus de 90 jours",
+              "groups": [
+                [
+                  {
+                    "attr": "last_seen_at",
+                    "op": "older_than_days",
+                    "values": [
+                      "90"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          "confidence": "medium",
+          "ambiguities": [
+            {
+              "field": "last_seen_at",
+              "question": "La dernière visite correspond-elle à une connexion au produit, ou à une visite sur votre site ?"
+            }
+          ]
+        },
+        {
+          "key": "anciennete-client",
+          "name": "Ancienneté client",
+          "description": "Accueillir les nouveaux clients avec les premiers pas, et remercier ou faire découvrir du nouveau à ceux qui sont là depuis longtemps.",
+          "kind": "seniority",
+          "fields": [
+            "customer_since"
+          ],
+          "examples": [
+            {
+              "name": "Nouveaux clients",
+              "groups": [
+                [
+                  {
+                    "attr": "customer_since",
+                    "op": "within_days",
+                    "values": [
+                      "90"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Clients de la première année",
+              "groups": [
+                [
+                  {
+                    "attr": "customer_since",
+                    "op": "older_than_days",
+                    "values": [
+                      "90"
+                    ]
+                  },
+                  {
+                    "attr": "customer_since",
+                    "op": "within_days",
+                    "values": [
+                      "365"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Clients de longue date",
+              "groups": [
+                [
+                  {
+                    "attr": "customer_since",
+                    "op": "older_than_days",
+                    "values": [
+                      "365"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          "confidence": "high",
+          "ambiguities": []
+        },
+        {
+          "key": "langue",
+          "name": "Langue de lecture",
+          "description": "Écrire la newsletter dans la langue de chaque lecteur, avec le même message adapté.",
+          "kind": "language",
+          "fields": [
+            "language"
+          ],
+          "examples": [
+            {
+              "name": "Lecteurs en français",
+              "groups": [
+                [
+                  {
+                    "attr": "language",
+                    "op": "eq",
+                    "values": [
+                      "fr"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Lecteurs en anglais",
+              "groups": [
+                [
+                  {
+                    "attr": "language",
+                    "op": "eq",
+                    "values": [
+                      "en"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          "confidence": "high",
+          "ambiguities": []
+        },
+        {
+          "key": "achats",
+          "name": "Montant payé",
+          "description": "Remercier les plus gros clients, et proposer aux petits montants un angle plus simple et plus accessible.",
+          "kind": "purchases",
+          "fields": [
+            "total_paid"
+          ],
+          "examples": [
+            {
+              "name": "Rien payé pour l'instant",
+              "groups": [
+                [
+                  {
+                    "attr": "total_paid",
+                    "op": "lte",
+                    "values": [
+                      "0"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Clients à plus de 1000",
+              "groups": [
+                [
+                  {
+                    "attr": "total_paid",
+                    "op": "gte",
+                    "values": [
+                      "1000"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          "confidence": "medium",
+          "ambiguities": [
+            {
+              "field": "total_paid",
+              "question": "Le total payé compte-t-il tout ce que le client a versé depuis le début, ou seulement une période récente ?"
+            }
+          ]
+        },
+        {
+          "key": "lieu",
+          "name": "Lieu",
+          "description": "Adapter le ton et les références selon le pays ou la ville du lecteur, par exemple en distinguant la France des autres pays francophones.",
+          "kind": "place",
+          "fields": [
+            "country",
+            "city"
+          ],
+          "examples": [
+            {
+              "name": "France",
+              "groups": [
+                [
+                  {
+                    "attr": "country",
+                    "op": "eq",
+                    "values": [
+                      "FR"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Belgique et Suisse",
+              "groups": [
+                [
+                  {
+                    "attr": "country",
+                    "op": "in",
+                    "values": [
+                      "BE",
+                      "CH"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Canada",
+              "groups": [
+                [
+                  {
+                    "attr": "country",
+                    "op": "eq",
+                    "values": [
+                      "CA"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Paris",
+              "groups": [
+                [
+                  {
+                    "attr": "city",
+                    "op": "eq",
+                    "values": [
+                      "Paris"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          "confidence": "medium",
+          "ambiguities": []
+        },
+        {
+          "key": "anciennete-newsletter",
+          "name": "Ancienneté de lecture",
+          "description": "Souhaiter la bienvenue aux nouveaux inscrits et s'adresser autrement à ceux qui vous lisent depuis longtemps.",
+          "kind": "engagement",
+          "fields": [
+            "subscribed_at"
+          ],
+          "examples": [
+            {
+              "name": "Inscrits récents",
+              "groups": [
+                [
+                  {
+                    "attr": "subscribed_at",
+                    "op": "within_days",
+                    "values": [
+                      "60"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Lecteurs fidèles",
+              "groups": [
+                [
+                  {
+                    "attr": "subscribed_at",
+                    "op": "older_than_days",
+                    "values": [
+                      "365"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          "confidence": "high",
+          "ambiguities": []
+        }
+      ]
+    }
+  },
+  "lever-from-text": {
+    "*": {
+      "possible": false,
+      "reason": "Vos données ne contiennent ni les achats ni les promotions appliquées : branchez votre outil de paiement ou un export de commandes avec le prix remisé ou le code promo.",
+      "lever": null
+    }
+  },
+  "site-brand": {
+    "*": {
+      "brandName": "Example Domain",
+      "tone": "Le site est en anglais, très bref et factuel. Les phrases sont courtes, neutres et informatives, sans chaleur ni argument commercial. Le registre est technique et impersonnel, sans adresse directe au lecteur.",
+      "greeting": "Hello {{prenom}},",
+      "signOff": "Best regards,\nThe Example Domain team",
+      "writingRules": "- Écrire des phrases courtes et factuelles\n- Rester neutre, sans argument commercial\n- Aller droit au but, sans formules d'enthousiasme"
+    }
+  },
+  "regroup": {
+    "n6": {
+      "countReason": "Les clients Pro ont leur propre version, centrée sur l'export de leurs rapports.",
+      "cohorts": [
+        {
+          "id": "anglophones",
+          "name": "Anglophones",
+          "angle": "Présenter les deux nouveautés (modèles partagés entre collègues, export CSV en un clic) en anglais, de façon simple et directe, avec le lien vers les nouveautés.",
+          "groups": [
+            [
+              {
+                "attr": "language",
+                "op": "eq",
+                "values": [
+                  "en"
+                ]
+              }
+            ]
+          ],
+          "differences": [
+            {
+              "aspect": "language",
+              "text": "En anglais"
+            },
+            {
+              "aspect": "tone",
+              "text": "Simple et direct"
+            }
+          ],
+          "closest": null
+        },
+        {
+          "id": "anciens-abonnes",
+          "name": "Anciens abonnés",
+          "angle": "Leur faire découvrir ce qui a été ajouté depuis leur départ, sans pression ni promesse non confirmée, et les inviter à regarder les nouveautés.",
+          "groups": [
+            [
+              {
+                "attr": "subscription_status",
+                "op": "eq",
+                "values": [
+                  "canceled"
+                ]
+              }
+            ]
+          ],
+          "differences": [
+            {
+              "aspect": "angle",
+              "text": "Ce qui a changé depuis leur départ"
+            },
+            {
+              "aspect": "tone",
+              "text": "Sans pression"
+            }
+          ],
+          "closest": "essentiel"
+        },
+        {
+          "id": "equipes",
+          "name": "Équipes à plusieurs",
+          "angle": "Mettre en avant les modèles partagés entre collègues : tout le monde part des mêmes modèles. Ajouter l'export CSV en un clic comme second gain de temps.",
+          "groups": [
+            [
+              {
+                "attr": "seats",
+                "op": "gte",
+                "values": [
+                  "2"
+                ]
+              }
+            ]
+          ],
+          "differences": [
+            {
+              "aspect": "argument",
+              "text": "Les modèles partagés d'abord : toute l'équipe part des mêmes"
+            }
+          ],
+          "closest": "essentiel"
+        },
+        {
+          "id": "essentiel",
+          "name": "Offre Essentiel",
+          "angle": "Rappeler que les modèles partagés sont inclus dans leur offre, puis présenter l'export CSV en un clic comme un gain de temps au quotidien.",
+          "groups": [
+            [
+              {
+                "attr": "plan",
+                "op": "eq",
+                "values": [
+                  "Essentiel"
+                ]
+              }
+            ]
+          ],
+          "differences": [
+            {
+              "aspect": "offer",
+              "text": "Rappel : les modèles partagés sont inclus dans Essentiel"
+            },
+            {
+              "aspect": "argument",
+              "text": "L'export CSV comme gain de temps au quotidien"
+            }
+          ],
+          "closest": "equipes"
+        },
+        {
+          "id": "pro",
+          "name": "Offre Pro",
+          "angle": "Montrer l'export CSV en un clic sur leurs rapports, puis les modèles partagés pour les collègues qu'ils invitent.",
+          "groups": [
+            [
+              {
+                "attr": "plan",
+                "op": "eq",
+                "values": [
+                  "Pro"
+                ]
+              }
+            ]
+          ],
+          "differences": [
+            {
+              "aspect": "offer",
+              "text": "Offre Pro : l'export CSV sur leurs rapports"
+            }
+          ],
+          "closest": "essentiel"
+        }
+      ],
+      "fallbackAngle": "Présenter simplement les deux nouveautés de décembre, les modèles partagés entre collègues et l'export CSV en un clic, avec le lien vers les nouveautés.",
+      "fallbackDifferences": [
+        {
+          "aspect": "angle",
+          "text": "Les deux nouveautés, présentées simplement"
+        }
+      ],
+      "questions": [
+        {
+          "id": "csv-offres",
+          "cohortIds": [
+            "equipes",
+            "essentiel",
+            "anciens-abonnes"
+          ],
+          "question": "L'export CSV en un clic est-il disponible dans toutes les offres (Essentiel, Pro, Équipe) ou seulement dans certaines ?",
+          "why": "Je ne dois pas promettre l'export CSV à des lecteurs dont l'offre ne l'inclurait pas."
+        }
+      ]
+    }
+  },
+  "graph-traits": {
+    "*": {
+      "traits": [
+        {
+          "key": "cycle-de-vie",
+          "name": "Cycle de vie",
+          "description": "Vous adaptez votre message selon que le client est en essai, actif, en retard de paiement, résilié ou reconquis.",
+          "kind": "payment",
+          "confidence": "high",
+          "method": "rules",
+          "field": null,
+          "bounds": [],
+          "labels": [],
+          "rules": [
+            {
+              "label": "Reconquis",
+              "groups": [
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "eq",
+                    "values": [
+                      "active"
+                    ]
+                  },
+                  {
+                    "attr": "canceled_at",
+                    "op": "exists",
+                    "values": []
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "En essai",
+              "groups": [
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "eq",
+                    "values": [
+                      "trialing"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Retard de paiement",
+              "groups": [
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "eq",
+                    "values": [
+                      "past_due"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Résilié",
+              "groups": [
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "eq",
+                    "values": [
+                      "canceled"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Actif",
+              "groups": [
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "eq",
+                    "values": [
+                      "active"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          "multi": false,
+          "otherLabel": null
+        },
+        {
+          "key": "valeur-client",
+          "name": "Valeur client",
+          "description": "Vous distinguez les gros contributeurs des petits comptes pour personnaliser vos offres et votre ton.",
+          "kind": "purchases",
+          "confidence": "medium",
+          "method": "rules",
+          "field": null,
+          "bounds": [],
+          "labels": [],
+          "rules": [
+            {
+              "label": "Haute valeur",
+              "groups": [
+                [
+                  {
+                    "attr": "total_paid",
+                    "op": "gte",
+                    "values": [
+                      "1500"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Valeur moyenne",
+              "groups": [
+                [
+                  {
+                    "attr": "total_paid",
+                    "op": "gte",
+                    "values": [
+                      "400"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Petite valeur",
+              "groups": [
+                [
+                  {
+                    "attr": "total_paid",
+                    "op": "gt",
+                    "values": [
+                      "0"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Aucun paiement",
+              "groups": [
+                [
+                  {
+                    "attr": "total_paid",
+                    "op": "eq",
+                    "values": [
+                      "0"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          "multi": false,
+          "otherLabel": null
+        },
+        {
+          "key": "niveau-usage",
+          "name": "Niveau d'usage",
+          "description": "Vous parlez différemment aux utilisateurs intensifs, réguliers ou presque inactifs.",
+          "kind": "usage",
+          "confidence": "medium",
+          "method": "rules",
+          "field": null,
+          "bounds": [],
+          "labels": [],
+          "rules": [
+            {
+              "label": "Intensif",
+              "groups": [
+                [
+                  {
+                    "attr": "sessions_30d",
+                    "op": "gte",
+                    "values": [
+                      "30"
+                    ]
+                  },
+                  {
+                    "attr": "active_weeks_12",
+                    "op": "gte",
+                    "values": [
+                      "8"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Régulier",
+              "groups": [
+                [
+                  {
+                    "attr": "sessions_30d",
+                    "op": "gte",
+                    "values": [
+                      "8"
+                    ]
+                  },
+                  {
+                    "attr": "active_weeks_12",
+                    "op": "gte",
+                    "values": [
+                      "4"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Occasionnel",
+              "groups": [
+                [
+                  {
+                    "attr": "sessions_30d",
+                    "op": "gte",
+                    "values": [
+                      "1"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Inactif",
+              "groups": [
+                [
+                  {
+                    "attr": "sessions_30d",
+                    "op": "eq",
+                    "values": [
+                      "0"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          "multi": false,
+          "otherLabel": null
+        },
+        {
+          "key": "anciennete-client",
+          "name": "Ancienneté client",
+          "description": "Vous distinguez les nouveaux clients des fidèles de longue date pour accueillir ou remercier.",
+          "kind": "seniority",
+          "confidence": "high",
+          "method": "dateBuckets",
+          "field": "customer_since",
+          "bounds": [
+            30,
+            90,
+            180,
+            365
+          ],
+          "labels": [
+            "Nouveau",
+            "Moins de 3 mois",
+            "3 à 6 mois",
+            "6 à 12 mois",
+            "Plus d'un an"
+          ],
+          "rules": [],
+          "multi": false,
+          "otherLabel": null
+        },
+        {
+          "key": "anciennete-newsletter",
+          "name": "Ancienneté newsletter",
+          "description": "Vous adaptez votre ton selon la date à laquelle le contact a rejoint votre newsletter.",
+          "kind": "seniority",
+          "confidence": "high",
+          "method": "dateBuckets",
+          "field": "subscribed_at",
+          "bounds": [
+            30,
+            90,
+            180,
+            365
+          ],
+          "labels": [
+            "Tout récent",
+            "Moins de 3 mois",
+            "3 à 6 mois",
+            "6 à 12 mois",
+            "Plus d'un an"
+          ],
+          "rules": [],
+          "multi": false,
+          "otherLabel": null
+        },
+        {
+          "key": "options-achetees",
+          "name": "Options achetées",
+          "description": "Vous mettez en avant les options déjà utilisées ou proposez celles qui manquent.",
+          "kind": "purchases",
+          "confidence": "high",
+          "method": "rules",
+          "field": null,
+          "bounds": [],
+          "labels": [],
+          "rules": [
+            {
+              "label": "API",
+              "groups": [
+                [
+                  {
+                    "attr": "addon_api",
+                    "op": "eq",
+                    "values": [
+                      "true"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Export",
+              "groups": [
+                [
+                  {
+                    "attr": "addon_export",
+                    "op": "eq",
+                    "values": [
+                      "true"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "SSO",
+              "groups": [
+                [
+                  {
+                    "attr": "addon_sso",
+                    "op": "eq",
+                    "values": [
+                      "true"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          "multi": true,
+          "otherLabel": "Aucune option"
+        },
+        {
+          "key": "recence-connexion",
+          "name": "Récence de connexion",
+          "description": "Vous relancez les clients qui ne se connectent plus et valorisez ceux qui sont actifs.",
+          "kind": "engagement",
+          "confidence": "high",
+          "method": "dateBuckets",
+          "field": "last_seen_at",
+          "bounds": [
+            7,
+            30,
+            90
+          ],
+          "labels": [
+            "Cette semaine",
+            "Ce mois-ci",
+            "Ce trimestre",
+            "Plus ancien"
+          ],
+          "rules": [],
+          "multi": false,
+          "otherLabel": null
+        },
+        {
+          "key": "taille-equipe",
+          "name": "Taille d'équipe",
+          "description": "Vous adressez un message adapté aux indépendants, petites équipes ou grandes organisations.",
+          "kind": "other",
+          "confidence": "medium",
+          "method": "numberBuckets",
+          "field": "seats",
+          "bounds": [
+            1,
+            5,
+            10
+          ],
+          "labels": [
+            "Solo",
+            "Petite équipe",
+            "Équipe moyenne",
+            "Grande équipe"
+          ],
+          "rules": [],
+          "multi": false,
+          "otherLabel": null
+        },
+        {
+          "key": "risque-depart",
+          "name": "Risque de départ",
+          "description": "Vous repérez les clients payants qui se désengagent pour leur proposer un message de rétention.",
+          "kind": "engagement",
+          "confidence": "low",
+          "method": "rules",
+          "field": null,
+          "bounds": [],
+          "labels": [],
+          "rules": [
+            {
+              "label": "Risque élevé",
+              "groups": [
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "in",
+                    "values": [
+                      "active",
+                      "past_due"
+                    ]
+                  },
+                  {
+                    "attr": "last_seen_at",
+                    "op": "older_than_days",
+                    "values": [
+                      "60"
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "eq",
+                    "values": [
+                      "past_due"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "À surveiller",
+              "groups": [
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "eq",
+                    "values": [
+                      "active"
+                    ]
+                  },
+                  {
+                    "attr": "sessions_30d",
+                    "op": "lt",
+                    "values": [
+                      "4"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Stable",
+              "groups": [
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "in",
+                    "values": [
+                      "active",
+                      "trialing"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          "multi": false,
+          "otherLabel": "Hors périmètre"
+        },
+        {
+          "key": "satisfaction-nps",
+          "name": "Satisfaction NPS",
+          "description": "Vous remerciez les promoteurs et répondez aux détracteurs dans vos messages.",
+          "kind": "engagement",
+          "confidence": "medium",
+          "method": "numberBuckets",
+          "field": "nps_score",
+          "bounds": [
+            6,
+            8
+          ],
+          "labels": [
+            "Détracteur",
+            "Neutre",
+            "Promoteur"
+          ],
+          "rules": [],
+          "multi": false,
+          "otherLabel": null
+        }
+      ]
+    }
+  },
+  "graph-trait-from-text": {
+    "*": {
+      "possible": true,
+      "reason": "Je m'appuie sur le champ « total payé » (total_paid), qui va de 0 à 3 870 €.",
+      "trait": {
+        "key": "taille_client",
+        "name": "Gros, moyens, petits clients",
+        "description": "Classe vos clients selon ce qu'ils ont payé au total : gros au-dessus de 1 000 €, moyens entre 300 et 1 000 €, petits en dessous de 300 €. Le seuil de 300 € est un choix de ma part, vous pouvez l'ajuster.",
+        "kind": "purchases",
+        "confidence": "medium",
+        "method": "rules",
+        "field": null,
+        "bounds": [],
+        "labels": [],
+        "rules": [
+          {
+            "label": "Gros clients",
+            "groups": [
+              [
+                {
+                  "attr": "total_paid",
+                  "op": "gt",
+                  "values": [
+                    "1000"
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "label": "Clients moyens",
+            "groups": [
+              [
+                {
+                  "attr": "total_paid",
+                  "op": "gte",
+                  "values": [
+                    "300"
+                  ]
+                },
+                {
+                  "attr": "total_paid",
+                  "op": "lte",
+                  "values": [
+                    "1000"
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "label": "Petits clients",
+            "groups": [
+              [
+                {
+                  "attr": "total_paid",
+                  "op": "lt",
+                  "values": [
+                    "300"
+                  ]
+                }
+              ]
+            ]
+          }
+        ],
+        "multi": false,
+        "otherLabel": null
+      }
+    }
+  },
+  "graph-gender": {
+    "*": {
+      "names": [
+        {
+          "name": "Zoé",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Bastien",
+          "gender": "m",
+          "confidence": 0.98
+        },
+        {
+          "name": "Rayan",
+          "gender": "m",
+          "confidence": 0.95
+        },
+        {
+          "name": "Nina",
+          "gender": "f",
+          "confidence": 0.97
+        },
+        {
+          "name": "Anna",
+          "gender": "f",
+          "confidence": 0.97
+        },
+        {
+          "name": "Inès",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Yanis",
+          "gender": "m",
+          "confidence": 0.97
+        },
+        {
+          "name": "Clara",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Mehdi",
+          "gender": "m",
+          "confidence": 0.98
+        },
+        {
+          "name": "Alice",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Dominique",
+          "gender": "u",
+          "confidence": 0.5
+        },
+        {
+          "name": "Léa",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Paul",
+          "gender": "m",
+          "confidence": 0.98
+        },
+        {
+          "name": "Thomas",
+          "gender": "m",
+          "confidence": 0.98
+        },
+        {
+          "name": "Chloé",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Adam",
+          "gender": "m",
+          "confidence": 0.97
+        },
+        {
+          "name": "Lina",
+          "gender": "f",
+          "confidence": 0.96
+        },
+        {
+          "name": "Louise",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Service",
+          "gender": "u",
+          "confidence": 0
+        },
+        {
+          "name": "Sarah",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Eva",
+          "gender": "f",
+          "confidence": 0.97
+        },
+        {
+          "name": "Pauline",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Arthur",
+          "gender": "m",
+          "confidence": 0.98
+        },
+        {
+          "name": "Contact",
+          "gender": "u",
+          "confidence": 0
+        },
+        {
+          "name": "Emma",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Nathan",
+          "gender": "m",
+          "confidence": 0.97
+        },
+        {
+          "name": "Claude",
+          "gender": "u",
+          "confidence": 0.7
+        },
+        {
+          "name": "Théo",
+          "gender": "m",
+          "confidence": 0.97
+        },
+        {
+          "name": "Jade",
+          "gender": "f",
+          "confidence": 0.9
+        },
+        {
+          "name": "Jules",
+          "gender": "m",
+          "confidence": 0.98
+        },
+        {
+          "name": "Noah",
+          "gender": "m",
+          "confidence": 0.93
+        },
+        {
+          "name": "Antoine",
+          "gender": "m",
+          "confidence": 0.98
+        },
+        {
+          "name": "Hugo",
+          "gender": "m",
+          "confidence": 0.98
+        },
+        {
+          "name": "Julie",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Louis",
+          "gender": "m",
+          "confidence": 0.98
+        },
+        {
+          "name": "Tom",
+          "gender": "m",
+          "confidence": 0.97
+        },
+        {
+          "name": "Lucas",
+          "gender": "m",
+          "confidence": 0.98
+        },
+        {
+          "name": "Manon",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Sacha",
+          "gender": "u",
+          "confidence": 0.6
+        },
+        {
+          "name": "Margaux",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Mathilde",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Victor",
+          "gender": "m",
+          "confidence": 0.98
+        },
+        {
+          "name": "Charlie",
+          "gender": "u",
+          "confidence": 0.6
+        },
+        {
+          "name": "Maxime",
+          "gender": "m",
+          "confidence": 0.9
+        },
+        {
+          "name": "Alex",
+          "gender": "u",
+          "confidence": 0.7
+        },
+        {
+          "name": "Camille",
+          "gender": "u",
+          "confidence": 0.75
+        },
+        {
+          "name": "Julien",
+          "gender": "m",
+          "confidence": 0.98
+        },
+        {
+          "name": "Élise",
+          "gender": "f",
+          "confidence": 0.98
+        }
+      ]
+    }
+  },
+  "graph-insights": {
+    "*": {
+      "items": [
+        {
+          "text": "Les 491 contacts « Résilié » sont tous « Inactif » côté usage, et 92 % ne se sont pas connectés depuis plus de trois mois. Une newsletter produit leur parle de fonctions qu'ils n'utilisent plus : un message de retour, court et distinct, convient mieux.",
+          "axis": "t:ia-cycle-de-vie",
+          "value": "Résilié",
+          "crossAxis": "t:ia-niveau-usage",
+          "crossValue": "Inactif"
+        },
+        {
+          "text": "Les 170 contacts « Haute valeur » sont à 66 % en grande équipe, contre 9 % des clients, et tous sur le plan Équipe. Un contenu sur la collaboration et le pilotage à plusieurs les concerne directement.",
+          "axis": "t:ia-valeur-client",
+          "value": "Haute valeur",
+          "crossAxis": "t:ia-taille-equipe",
+          "crossValue": "Grande équipe"
+        },
+        {
+          "text": "Les 149 contacts « En essai » n'ont tous aucun paiement : c'est un groupe à part entière. Une série d'activation, avec cas d'usage et premiers pas, a plus de sens pour eux que la newsletter générale.",
+          "axis": "t:ia-cycle-de-vie",
+          "value": "En essai",
+          "crossAxis": "t:ia-valeur-client",
+          "crossValue": "Aucun paiement"
+        },
+        {
+          "text": "Les 149 contacts à « Risque élevé » de départ forment un segment à traiter à part. Un ton d'écoute, avec des ressources d'aide et un contact humain, vaudra mieux qu'une promotion.",
+          "axis": "t:ia-risque-depart",
+          "value": "Risque élevé",
+          "crossAxis": null,
+          "crossValue": null
+        },
+        {
+          "text": "Les 366 contacts anglophones font 13 % des contacts : 152 au Royaume-Uni, 107 en Allemagne et 107 sans pays connu. Une version anglaise de la newsletter leur parle mieux que la version française.",
+          "axis": "t:f-language",
+          "value": "en",
+          "crossAxis": "t:f-country",
+          "crossValue": "GB"
+        },
+        {
+          "text": "Le NPS n'est renseigné que pour 113 contacts sur 2907 (2 794 non renseignés). Trop creux pour segmenter ou adapter le ton : mieux vaut ne pas s'y fier avant d'avoir élargi la collecte.",
+          "axis": "t:ia-satisfaction-nps",
+          "value": null,
+          "crossAxis": null,
+          "crossValue": null
+        }
+      ]
+    }
+  },
+  "graph-branches": {
+    "*": {
+      "recommended": [
+        {
+          "axes": [
+            "t:ia-cycle-de-vie"
+          ],
+          "reason": "Le message change nettement : les En essai reçoivent un appel à passer à une offre payante pour débloquer l'export et l'API, les Résiliés et Reconquis un rappel de ce qui a changé. Les Actifs découvrent la nouveauté incluse dans leur offre."
+        },
+        {
+          "axes": [
+            "t:ia-options-achetees"
+          ],
+          "reason": "Les clients sans option se voient présenter l'export en un clic et l'API comme un gain immédiat. Ceux qui ont déjà l'Export ou l'API reçoivent plutôt la nouveauté qui complète leur usage, et ceux qui ont les deux un message de remerciement."
+        },
+        {
+          "axes": [
+            "t:ia-niveau-usage"
+          ],
+          "reason": "Les Intensifs veulent savoir comment l'export et l'API accélèrent leur travail. Les Inactifs ont besoin d'une raison de revenir, et les Occasionnels d'un exemple simple d'utilisation."
+        },
+        {
+          "axes": [
+            "t:f-plan"
+          ],
+          "reason": "Le message sur l'accès à l'export et à l'API pour toutes les offres payantes se formule différemment pour Essentiel, Pro et Équipe. Pour Équipe, on parle de partage et d'automatisation à plusieurs, pour Essentiel d'un gain de temps au quotidien."
+        },
+        {
+          "axes": [
+            "t:f-job_role"
+          ],
+          "reason": "Les Développeurs sont attirés par l'API, les Marketing et Ventes par l'export CSV en un clic. Les Fondateurs lisent surtout le gain de temps et la valeur de l'offre payante."
+        },
+        {
+          "axes": [
+            "t:ia-cycle-de-vie",
+            "t:ia-niveau-usage"
+          ],
+          "reason": "Parmi les Actifs, un Intensif et un Occasionnel n'appellent pas le même message. Les Résiliés sont tous Inactifs, ce croisement est donc surtout utile pour distinguer les Actifs et les Reconquis, avec des groupes à vérifier."
+        }
+      ],
+      "rejected": [
+        {
+          "axis": "t:ia-valeur-client",
+          "reason": "Les En essai sont tous « Aucun paiement » et le reste suit le plan : les versions diraient la même chose que le cycle de vie."
+        },
+        {
+          "axis": "t:client-taille-client",
+          "reason": "Il recoupe la valeur client et le plan, et le montant payé ne change pas ce qu'on dit sur l'export et l'API."
+        },
+        {
+          "axis": "t:ia-anciennete-client",
+          "reason": "L'ancienneté ne change pas vraiment le message sur une nouveauté produit."
+        },
+        {
+          "axis": "t:ia-anciennete-newsletter",
+          "reason": "Elle n'a pas de rapport avec les nouveautés d'export et d'API, et 70 % des contacts sont dans la même tranche."
+        },
+        {
+          "axis": "t:ia-recence-connexion",
+          "reason": "Elle recoupe presque entièrement le niveau d'usage et le cycle de vie, les versions seraient redondantes."
+        },
+        {
+          "axis": "t:ia-taille-equipe",
+          "reason": "Très déséquilibré (62 en équipe moyenne), et la grande équipe correspond exactement au plan Équipe, déjà couvert."
+        },
+        {
+          "axis": "t:ia-risque-depart",
+          "reason": "Le message est commercial, pas un message de rétention, et 1 355 contacts sont hors périmètre."
+        },
+        {
+          "axis": "t:ia-satisfaction-nps",
+          "reason": "Presque vide (2 794 non renseignés) et sans lien avec ce message."
+        },
+        {
+          "axis": "t:f-beta_tester",
+          "reason": "Très déséquilibré (34 Oui) et sans rapport avec l'annonce."
+        },
+        {
+          "axis": "t:f-city",
+          "reason": "La ville ne change rien à une annonce produit."
+        },
+        {
+          "axis": "t:f-country",
+          "reason": "Le pays ne change pas le message, il ne sert qu'à la langue, déjà portée par un autre axe."
+        },
+        {
+          "axis": "t:f-language",
+          "reason": "Très déséquilibré (366 en anglais). La langue relève de la traduction, pas d'une différence de message."
+        },
+        {
+          "axis": "t:f-last_payment_at",
+          "reason": "Peu renseigné (1 504 vides) et peu utile pour ce message."
+        },
+        {
+          "axis": "t:f-paid_last_90d",
+          "reason": "Il recoupe le plan et la valeur client, les versions diraient la même chose."
+        },
+        {
+          "axis": "t:f-signup_source",
+          "reason": "La source d'inscription n'a pas de rapport avec cette annonce."
+        },
+        {
+          "axis": "t:b-emailType",
+          "reason": "Adresse d'entreprise ou personnelle ne change pas le message sur l'export et l'API."
+        },
+        {
+          "axis": "t:b-domainSize",
+          "reason": "Sparse et très déséquilibré, le message ne vise pas les comptes d'un même domaine."
+        },
+        {
+          "axis": "t:b-zone",
+          "reason": "La région ne change pas le contenu de l'annonce."
+        },
+        {
+          "axis": "t:b-timezone",
+          "reason": "Utile seulement pour l'heure d'envoi, pas pour décliner le message."
+        },
+        {
+          "axis": "t:b-sources",
+          "reason": "Il distingue seulement les contacts sans données clients, ce qui ne change pas le message."
+        },
+        {
+          "axis": "t:b-gender",
+          "reason": "Le message ne change pas selon le genre."
+        }
+      ]
+    }
+  },
+  "workflow-from-text": {
+    "*": {
+      "possible": true,
+      "reason": "Bienvenue à l'inscription, un deuxième e-mail selon le type d'adresse, puis une relance si aucun projet n'est créé sous trois jours. Le parcours s'arrête dès que la personne devient cliente.",
+      "name": "Bienvenue des nouveaux inscrits",
+      "trigger": "user.signed_up",
+      "goal": "customer.created",
+      "entryMode": "once",
+      "steps": [
+        {
+          "id": "s1",
+          "type": "send",
+          "label": "Bienvenue",
+          "templateId": "",
+          "waitMode": "none",
+          "amount": 0,
+          "unit": "days",
+          "event": "",
+          "trait": "",
+          "value": "",
+          "next": "w1",
+          "timeoutNext": "",
+          "branches": [],
+          "defaultNext": "",
+          "brief": "Remercier pour l'inscription et donner le premier geste utile, en une phrase et un bouton."
+        },
+        {
+          "id": "w1",
+          "type": "wait",
+          "label": "Deux jours",
+          "templateId": "",
+          "waitMode": "duration",
+          "amount": 2,
+          "unit": "days",
+          "event": "",
+          "trait": "",
+          "value": "",
+          "next": "c1",
+          "timeoutNext": "",
+          "branches": [],
+          "defaultNext": "",
+          "brief": ""
+        },
+        {
+          "id": "c1",
+          "type": "condition",
+          "label": "Adresse professionnelle ?",
+          "templateId": "",
+          "waitMode": "none",
+          "amount": 0,
+          "unit": "days",
+          "event": "",
+          "trait": "",
+          "value": "",
+          "next": "",
+          "timeoutNext": "",
+          "branches": [
+            {
+              "label": "Professionnelle",
+              "conditions": [
+                {
+                  "id": "addressType",
+                  "paramsJson": "{\"types\":[\"professional\"]}"
+                }
+              ],
+              "next": "s2"
+            }
+          ],
+          "defaultNext": "s3",
+          "brief": ""
+        },
+        {
+          "id": "s2",
+          "type": "send",
+          "label": "Conseils pour son entreprise",
+          "templateId": "",
+          "waitMode": "none",
+          "amount": 0,
+          "unit": "days",
+          "event": "",
+          "trait": "",
+          "value": "",
+          "next": "w2",
+          "timeoutNext": "",
+          "branches": [],
+          "defaultNext": "",
+          "brief": "Deux idées concrètes pour son entreprise, à partir de son secteur et de sa taille. Ne pas répéter le geste du premier e-mail."
+        },
+        {
+          "id": "s3",
+          "type": "send",
+          "label": "Conseils de démarrage",
+          "templateId": "",
+          "waitMode": "none",
+          "amount": 0,
+          "unit": "days",
+          "event": "",
+          "trait": "",
+          "value": "",
+          "next": "w2",
+          "timeoutNext": "",
+          "branches": [],
+          "defaultNext": "",
+          "brief": "Trois conseils de démarrage pour tout le monde. Ne pas répéter le geste du premier e-mail."
+        },
+        {
+          "id": "w2",
+          "type": "wait",
+          "label": "Premier projet sous trois jours",
+          "templateId": "",
+          "waitMode": "event",
+          "amount": 3,
+          "unit": "days",
+          "event": "project.created",
+          "trait": "",
+          "value": "",
+          "next": "x1",
+          "timeoutNext": "s4",
+          "branches": [],
+          "defaultNext": "",
+          "brief": ""
+        },
+        {
+          "id": "s4",
+          "type": "send",
+          "label": "Relance premier projet",
+          "templateId": "",
+          "waitMode": "none",
+          "amount": 0,
+          "unit": "days",
+          "event": "",
+          "trait": "",
+          "value": "",
+          "next": "x1",
+          "timeoutNext": "",
+          "branches": [],
+          "defaultNext": "",
+          "brief": "Relancer avec un modèle de projet prêt à l'emploi : un seul lien, rien de plus."
+        },
+        {
+          "id": "x1",
+          "type": "exit",
+          "label": "Fin",
+          "templateId": "",
+          "waitMode": "none",
+          "amount": 0,
+          "unit": "days",
+          "event": "",
+          "trait": "",
+          "value": "",
+          "next": "",
+          "timeoutNext": "",
+          "branches": [],
+          "defaultNext": "",
+          "brief": ""
+        }
+      ],
+      "missingTemplates": [
+        "Un e-mail de bienvenue (transactionnel).",
+        "Un e-mail de conseils qui parle de l'entreprise de la personne.",
+        "Un e-mail de conseils de démarrage, sans l'entreprise.",
+        "Une relance pour créer un premier projet."
+      ]
+    }
+  }
+}

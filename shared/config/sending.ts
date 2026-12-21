@@ -1,0 +1,155 @@
+// The integration registry (no dependencies) provides the unsubscribe tags.
+import { PLATFORMS } from "../integrations.js";
+import { PRODUCT_BADGE } from "./plans.js";
+import { PRODUCT } from "./product.js";
+
+// Sending: campaigns, pre-send checks, DNS, personalization, unsubscribe, provider notifications and providers.
+
+// State of a campaign at the provider (campaign mode), read before giving an uncertain send order again.
+export type CampaignState = "draft" | "scheduled" | "sending" | "sent" | "unknown";
+
+export const SEND = {
+  // Resend: 10 requests per second per team (resend.com/docs/api-reference/rate-limit, read on 2026-12-21);
+  // we keep a margin. SES: the account's MaxSendRate (GetAccount), 1 by default (sandbox).
+  defaultRatePerSecond: {
+    ses: 1,
+    resend: 8,
+  },
+  // Test sends per organization per rolling hour (each one is logged: who, when, to whom).
+  testsPerHourPerOrg: 30,
+  // New attempts after a transient error: exponential wait starting at retryBaseMs, capped at
+  // retryMaxMs; a Retry-After from the provider wins (up to retryAfterMaxMs).
+  maxRetries: 4,
+  retryBaseMs: 800,
+  retryMaxMs: 30_000,
+  retryAfterMaxMs: 120_000,
+  pollMs: 1000,
+  // Timeout of every outgoing call to a provider.
+  requestTimeoutMs: 30_000,
+  // Rows read per batch in the direct send queue (the pause is read again before EACH recipient).
+  batchSize: 50,
+  // Scheduling: how often the server looks for scheduled sends that are due.
+  schedulerPollMs: 30_000,
+  // Minimum delay between now and a scheduled date.
+  scheduleMinLeadMinutes: 2,
+  // At the set time, the list has grown since confirmation: beyond this share AND this number of extra contacts,
+  // the send pauses instead of going out (a decrease never blocks).
+  scheduleGrowthMaxShare: 0.1,
+  scheduleGrowthMinContacts: 50,
+  // Sender identities read at the provider: kept for a few minutes.
+  identitiesCacheMs: 5 * 60_000,
+  // Campaign mode: a send order left without a clear answer (5xx, timeout, network cut) makes the campaign
+  // "uncertain". On resume, its state is read again at the provider; a "draft" is only believed after this
+  // delay since the order (time for the provider to have processed the order if it received it).
+  campaignRecheckAfterSeconds: 120,
+} as const;
+
+// Default time zone of a workspace (central setting; changeable per workspace in Settings > Sending).
+export const DEFAULT_TIMEZONE = "Europe/Paris";
+
+// Pre-send checks ("Envoi maîtrisé" batch, controlled sending).
+export const CHECKS = {
+  // Gmail clips a message whose HTML is over about 102 KB ("View entire message" link):
+  // the unsubscribe link in the footer disappears. Above it: blocking; from warnBytes: warning.
+  gmailClipBytes: 102_000,
+  gmailWarnBytes: 90_000,
+  // Checked links (HEAD then GET): timeout and maximum number per newsletter.
+  linkTimeoutMs: 6000,
+  maxLinksChecked: 40,
+  // Redirects followed for a link (each one checked again: never to an internal address).
+  linkMaxRedirects: 5,
+  // A link's result kept in memory (avoids checking again each time the summary opens).
+  linkCacheMs: 10 * 60_000,
+} as const;
+
+// DNS check of the sending domain.
+export const DNS_CHECK = {
+  // Timeout per DNS query and total timeout of one detection: the home page never waits longer.
+  timeoutMs: 1500,
+  totalMs: 3500,
+  // Common sending subdomains (bounce return, MAIL FROM) read in addition to the domain.
+  sendSubdomains: ["send", "mail", "news", "newsletter", "email", "em", "bounce"],
+  // Cap on DNS queries per detection.
+  maxQueries: 40,
+  cacheMs: 10 * 60_000,
+  // Detections per user per minute (home page route).
+  ratePerMinute: 10,
+} as const;
+
+// Personalization: neutral tag "{{prenom}}" or "{{champ|repli}}" (field|fallback), translated per provider at render time.
+export const MERGE = {
+  // Attribute names that mean the first name, in order of preference.
+  firstNameAttrs: ["prenom", "first_name", "firstname", "fname", "given_name"],
+  // Neutral aliases accepted in the text.
+  firstNameTags: ["prenom", "first_name", "firstname"],
+  // Contact field replaced at the provider: maximum length of an inserted value.
+  maxValueChars: 200,
+} as const;
+
+// Hosted unsubscribe and provider notifications.
+export const UNSUBSCRIBE = {
+  // Public path (served by the API, relayed by the interface under /api).
+  path: "/api/u",
+  // Token length (random bytes before base64url encoding).
+  tokenBytes: 18,
+  // Link parameter that carries the email's category (unsubscribe by category, one-click included).
+  categoryParam: "c",
+  // Rate per IP address on the public page (read and POST): a link cannot be hammered.
+  ratePerMinute: 30,
+} as const;
+
+// Unsubscribe page: "Personnalisé avec Mailfit" notice at the very bottom, controlled by the same setting as the
+// email notice (PRODUCT_BADGE: forced on the free plan, removable on paid plans). Same text as the
+// email notice: one source, PRODUCT_BADGE.labels (languages sorted when server/i18n.ts loads).
+export const SENT_WITH = {
+  labels: PRODUCT_BADGE.labels,
+  utm: { utm_source: "unsubscribe", utm_medium: "page-desinscription", utm_campaign: "viralite" },
+} as const;
+
+export const WEBHOOKS = {
+  path: "/api/webhooks",
+  // Allowed gap between a notification's signed timestamp and the server's time.
+  toleranceSeconds: 300,
+  // Hosts allowed for the signing certificate of Amazon SNS messages.
+  snsCertHost: /^sns\.[a-z0-9-]+\.amazonaws\.com(\.cn)?$/,
+  maxBodyBytes: 512 * 1024,
+  // SNS certificate download and subscription confirmation.
+  certTimeoutMs: 5000,
+  // Never tried on a real account (unverified). Postmark and Mailjet do not sign their webhooks: user name and password (created by us)
+  // in the address. SendGrid (ECDSA) and Mailgun (HMAC) sign a timestamp; their retries last
+  // up to 24 h, hence a wide window: a replayed event is counted only once anyway.
+  basicUser: PRODUCT.slug,
+  basicPasswordBytes: 24,
+  signedReplayWindowSeconds: 86_400,
+} as const;
+
+// Contact book (direct send): statuses and records.
+export const CONTACT_STATUSES = ["subscribed", "unsubscribed", "bounced", "complained", "excluded"] as const;
+
+export type ContactStatus = (typeof CONTACT_STATUSES)[number];
+
+// Addresses and batch sizes of third-party APIs (read in their official documentation, December 2026).
+export const PROVIDERS = {
+  // maxContacts: contacts read from the SES contact list, at most (cap of 200,000 per source).
+  ses: { suppressionPage: 1000, contactsPage: 1000, identitiesPage: 1000, maxContacts: 200_000 },
+  posthog: {
+    defaultHost: "https://eu.posthog.com",
+    pageSize: 10_000,
+    lastSeenWindowDays: 365,
+    recentSessionsDays: 30,
+  },
+} as const;
+
+// Unsubscribe link managed by the provider, in campaign mode (tag replaced at send time).
+// Documentation: Brevo {{ unsubscribe }}, Mailchimp *|UNSUB|*, HubSpot {{ unsubscribe_link }}.
+// In direct send (SES, Resend), the tag is ours: replaced recipient by recipient with the
+// signed link to our hosted unsubscribe page.
+export const OUR_UNSUBSCRIBE_TAG = "{{lien_desinscription}}";
+
+// Tags read from the registry (delivery.unsubscribeTag); a provider added to the registry is
+// taken into account without touching this file.
+export const UNSUBSCRIBE_TAGS: Record<string, string> = Object.fromEntries(
+  PLATFORMS.map((p) => [p.id, p.capabilities.delivery.unsubscribe === "ours" ? OUR_UNSUBSCRIBE_TAG : (p.capabilities.delivery.unsubscribeTag ?? "")]).filter(
+    ([, tag]) => tag,
+  ),
+);

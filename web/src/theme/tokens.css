@@ -1,0 +1,472 @@
+@import "tailwindcss";
+
+/* Design tokens: the ONLY place where colors, fonts, radii, shadows and gradients live.
+   Identity taken from the landing (newsletter-ia-landing, src/app/globals.css): blue #2459c9,
+   ink #0a2540, background #f6f9fc, night #040a22. Usage rules: DESIGN.md at the root.
+   Light by default, dark with the .dark class on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- Fonts, served by the application (no request to a third-party service) ----------
+   Hanken Grotesk (text), Instrument Serif italic (accent words), JetBrains Mono (codes, technical
+   figures). SIL Open Font License 1.1. Latin and Latin Extended files only. */
+@font-face {
+  font-family: "Hanken Grotesk";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/hanken-grotesk-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Hanken Grotesk";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/hanken-grotesk-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/instrument-serif-italic-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/instrument-serif-italic-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("./fonts/jetbrains-mono-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
+    U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("./fonts/jetbrains-mono-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ---------- Colors, light mode ---------- */
+:root {
+  color-scheme: light;
+  /* Surfaces and texts */
+  --background: #ffffff;
+  --foreground: #0a2540; /* landing ink */
+  --card: #ffffff;
+  --card-foreground: #0a2540;
+  --popover: #ffffff;
+  --popover-foreground: #0a2540;
+  --muted: #f1f5fa;
+  --muted-foreground: #5c6b80; /* 5.4:1 on white, 5.0:1 on --muted */
+  --secondary: #eef3f9;
+  --secondary-foreground: #0a2540;
+  --accent: #eaf0f8; /* row hover, menus, subtle buttons */
+  --accent-foreground: #0a2540;
+
+  /* The landing blue: main actions and markers */
+  --primary: #2459c9; /* white text on it: 6.3:1 */
+  --primary-foreground: #ffffff;
+  --brand: #2459c9; /* blue used as text or icon (links, markers) */
+  --brand-foreground: #ffffff;
+  --brand-soft: #e5effc; /* pale background of blue badges; --brand on it: 5.4:1 */
+  --brand-bright: #3b82f6; /* strokes, halos, focus ring; never for text */
+  --brand-sky: #cfe8ff;
+
+  /* States */
+  --destructive: #c8372d; /* 5.2:1 on white */
+  --destructive-foreground: #ffffff;
+  --destructive-soft: #fdeeeb;
+  --success: #12704b; /* 6.1:1 on white, 5.4:1 on its background */
+  --success-soft: #e3f5ec;
+  --warning: #9c560a; /* 5.6:1 on white, 5.0:1 on its background */
+  --warning-soft: #fdf0de;
+  --highlight: #fff3c4; /* highlight of the differences between versions */
+
+  /* Strokes */
+  --border: #e3eaf3; /* separators, card outlines */
+  --input: #8796ab; /* input outline: 3.0:1 on white */
+  --ring: #3b82f6; /* focus ring: 3.7:1 on white */
+
+  /* Application shell */
+  --sidebar: #f6f9fc;
+  --sidebar-border: #e3eaf3;
+  --sidebar-active: #ffffff;
+  --canvas: #f6f9fc; /* landing background; secondary work areas */
+  --overlay: rgb(4 10 34 / 0.55); /* backdrop under dialogs */
+
+  /* Background of email previews: always white, as in an inbox. */
+  --paper: #ffffff;
+
+  /* Version hues (one per reader group), taken from the landing.
+     Bright for drawings, "-ink" to carry text (≥ 4.5:1 on white and on their pale background). */
+  --tone-blue: #3b82f6;
+  --tone-violet: #7c5cff;
+  --tone-teal: #0ea5a4;
+  --tone-amber: #e08a1e;
+  --tone-blue-ink: #2459c9;
+  --tone-violet-ink: #6445e8;
+  --tone-teal-ink: #08706e;
+  --tone-amber-ink: #9c560a;
+  --tone-blue-soft: #e5effc;
+  --tone-violet-soft: #efeaff;
+  --tone-teal-soft: #e1f6f4;
+  --tone-amber-soft: #fdf0de;
+
+  /* Charts: in this order */
+  --chart-1: #2459c9;
+  --chart-2: #7c5cff;
+  --chart-3: #0ea5a4;
+  --chart-4: #e08a1e;
+  --chart-5: #9cc7ff;
+
+  /* Landing night: brand panels, always dark whatever the theme */
+  --night: #040a22;
+  --night-2: #0a1a4a;
+  --night-3: #12307e;
+  --night-foreground: #ffffff;
+  --night-body: #a9b4c4;
+  --night-line: rgb(160 190 255 / 0.16);
+  --gradient-night: linear-gradient(180deg, #030820 0%, #06143f 34%, #1a49cc 70%, #5f9dff 92%, #cfe3ff 100%);
+  --gradient-night-deep: linear-gradient(165deg, #030820 0%, #06143f 45%, #0f2f8f 100%);
+  --gradient-tile: linear-gradient(160deg, #16244a 0%, #060b1c 70%);
+
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-bright: var(--brand-bright);
+  --color-brand-sky: var(--brand-sky);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-highlight: var(--highlight);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-canvas: var(--canvas);
+  --color-overlay: var(--overlay);
+  --color-paper: var(--paper);
+  --color-tone-blue: var(--tone-blue);
+  --color-tone-violet: var(--tone-violet);
+  --color-tone-teal: var(--tone-teal);
+  --color-tone-amber: var(--tone-amber);
+  --color-tone-blue-ink: var(--tone-blue-ink);
+  --color-tone-violet-ink: var(--tone-violet-ink);
+  --color-tone-teal-ink: var(--tone-teal-ink);
+  --color-tone-amber-ink: var(--tone-amber-ink);
+  --color-tone-blue-soft: var(--tone-blue-soft);
+  --color-tone-violet-soft: var(--tone-violet-soft);
+  --color-tone-teal-soft: var(--tone-teal-soft);
+  --color-tone-amber-soft: var(--tone-amber-soft);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-night: var(--night);
+  --color-night-2: var(--night-2);
+  --color-night-3: var(--night-3);
+  --color-night-foreground: var(--night-foreground);
+  --color-night-body: var(--night-body);
+  --color-night-line: var(--night-line);
+
+  /* Radii: 8, 10, 12, 16 px. Inputs and buttons in md, cards in xl, badges in full. */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+
+  /* Ink-tinted shadows, like the landing */
+  --shadow-xs: 0 1px 2px rgb(10 37 64 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(10 37 64 / 0.04), 0 2px 6px -2px rgb(10 37 64 / 0.08);
+  --shadow-md: 0 1px 2px rgb(10 37 64 / 0.04), 0 8px 24px -12px rgb(10 37 64 / 0.16);
+  --shadow-lg: 0 2px 4px rgb(10 37 64 / 0.06), 0 24px 48px -16px rgb(10 37 64 / 0.28);
+  --shadow-button: 0 1px 2px rgb(10 37 64 / 0.08), 0 6px 14px -8px rgb(36 89 201 / 0.6);
+
+  --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --animate-beacon-halo: beacon-halo 2.6s ease-out infinite;
+}
+
+* {
+  border-color: var(--border);
+}
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01" off;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+::selection {
+  background: var(--brand-sky);
+  color: #0a2540;
+}
+/* Browser autofill: the input keeps the theme colors. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--foreground);
+  -webkit-box-shadow: 0 0 0 1000px var(--brand-soft) inset;
+  caret-color: var(--foreground);
+  transition: background-color 9999s ease-out 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Animated symbol (taken from the landing, HeroBeacon): 2.6 s cycle ---------- */
+@keyframes beacon-halo {
+  from {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+.beacon-out {
+  opacity: 0;
+  animation: beacon-out 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes beacon-out {
+  0% {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  37% {
+    transform: translate(var(--dx), var(--dy)) scale(1);
+  }
+  50% {
+    opacity: 1;
+  }
+  61%,
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(0.8);
+    opacity: 0;
+  }
+}
+.beacon-flap {
+  transform-box: view-box;
+  transform-origin: 23px 9.5px;
+  animation: beacon-flap 2.6s ease-in-out infinite;
+}
+@keyframes beacon-flap {
+  0%,
+  42%,
+  100% {
+    transform: scaleY(1);
+  }
+  21% {
+    transform: scaleY(-0.73);
+  }
+}
+/* ---------- Not found page (taken from the landing, "nf-*"): 5.2 s cycle ----------
+   The four versions come out of the tile, hesitate (the page is not there) and come back; the flap opens on
+   departure and on return; the stamp drops when they return. With "reduced motion", versions hidden, stamp in place. */
+.nf-out {
+  opacity: 0;
+  animation: nf-out 5.2s infinite;
+}
+@keyframes nf-out {
+  0% {
+    transform: translate(0, 0) scale(0.4) rotate(0deg);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  6% {
+    opacity: 1;
+  }
+  28% {
+    transform: translate(var(--dx), var(--dy)) scale(1) rotate(var(--rot));
+    animation-timing-function: ease-in-out;
+  }
+  36% {
+    transform: translate(calc(var(--dx) * 1.06), calc(var(--dy) * 0.94)) scale(1) rotate(calc(var(--rot) * -1));
+  }
+  44% {
+    transform: translate(var(--dx), var(--dy)) scale(1) rotate(var(--rot));
+    animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.4);
+  }
+  60% {
+    transform: translate(0, 0) scale(0.45) rotate(0deg);
+    opacity: 1;
+  }
+  63%,
+  100% {
+    transform: translate(0, 0) scale(0.4) rotate(0deg);
+    opacity: 0;
+  }
+}
+.nf-flap {
+  transform-box: view-box;
+  transform-origin: 23px 9.5px;
+  animation: nf-flap 5.2s ease-in-out infinite;
+}
+@keyframes nf-flap {
+  0%,
+  22%,
+  52%,
+  72%,
+  100% {
+    transform: scaleY(1);
+  }
+  7%,
+  12%,
+  58%,
+  63% {
+    transform: scaleY(-0.73);
+  }
+}
+.nf-stamp {
+  transform: rotate(-8deg);
+  animation: nf-stamp 5.2s infinite;
+}
+@keyframes nf-stamp {
+  0% {
+    opacity: 1;
+    transform: rotate(-8deg) scale(1);
+  }
+  5%,
+  62% {
+    opacity: 0;
+    transform: rotate(-8deg) scale(1.6);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0);
+  }
+  66% {
+    opacity: 1;
+    transform: rotate(-8deg) scale(0.94);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  70%,
+  100% {
+    opacity: 1;
+    transform: rotate(-8deg) scale(1);
+  }
+}
+/* Loading screen: the symbol breathes gently. */
+.brand-breathe {
+  animation: brand-breathe 1.6s ease-in-out infinite;
+}
+@keyframes brand-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+/* ---------- Contacts graph ----------
+   The graph lives on the night background in both themes: its colors do not change with the theme.
+   One color per value of the chosen axis (in this order), bright on the night (additive blending).
+   Palette checked under protanopia, deuteranopia and tritanopia: the first eight stay at a pairwise
+   ΔE of at least 11 (the old one confused blue and purple, ΔE 1). Unknowns in a discreet bluish
+   gray; flows in light blue; core, background and vignetting of the scene. */
+:root {
+  --graph-1: #3f9bff;
+  --graph-2: #ffad42;
+  --graph-3: #3fe0b0;
+  --graph-4: #ff8ad8;
+  --graph-5: #fff27a;
+  --graph-6: #ff5a3c;
+  --graph-7: #8a6cff;
+  --graph-8: #d6ffd0;
+  --graph-9: #4fd1ff;
+  --graph-10: #c79bff;
+  --graph-11: #ff9f7a;
+  --graph-12: #7ee0b8;
+  --graph-unknown: #6b7aa6;
+  --graph-link: #8fb8ff;
+  --graph-core: #ffffff;
+  --graph-stage: radial-gradient(120% 95% at 50% 42%, #0c2263 0%, #061542 42%, #030a26 78%, #02061a 100%);
+  --graph-vignette: radial-gradient(ellipse 75% 70% at 50% 48%, rgb(2 6 26 / 0) 55%, rgb(2 6 26 / 0.7) 100%);
+}
+@theme inline {
+  --color-graph-1: var(--graph-1);
+  --color-graph-2: var(--graph-2);
+  --color-graph-3: var(--graph-3);
+  --color-graph-4: var(--graph-4);
+  --color-graph-5: var(--graph-5);
+  --color-graph-6: var(--graph-6);
+  --color-graph-7: var(--graph-7);
+  --color-graph-8: var(--graph-8);
+  --color-graph-9: var(--graph-9);
+  --color-graph-10: var(--graph-10);
+  --color-graph-11: var(--graph-11);
+  --color-graph-12: var(--graph-12);
+  --color-graph-unknown: var(--graph-unknown);
+  --color-graph-link: var(--graph-link);
+}

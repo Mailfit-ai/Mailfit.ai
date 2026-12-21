@@ -1,0 +1,79 @@
+import * as React from "react";
+import { Toaster } from "sonner";
+import { SessionProvider, useSession, useTheme } from "./lib/session";
+import { match, navigate, PATHS, useLocation } from "./lib/router";
+import { api } from "./lib/api";
+import { AppShell } from "./components/app-shell";
+import { ForgotScreen, InvitationScreen, LoginScreen, ResetScreen, SignupScreen } from "./screens/auth";
+import { OnboardingScreen } from "./screens/onboarding";
+import { NewslettersScreen } from "./screens/newsletters";
+import { EditorScreen } from "./screens/editor";
+import { ContactsScreen } from "./screens/contacts";
+import { SettingsScreen } from "./screens/settings";
+import { ErrorBoundary, FullPageLoader, NotFoundScreen } from "./screens/system";
+
+export function App() {
+  const { theme } = useTheme();
+  return (
+    <SessionProvider>
+      <ErrorBoundary>
+        <Router />
+      </ErrorBoundary>
+      <Toaster position="bottom-right" theme={theme} richColors />
+    </SessionProvider>
+  );
+}
+
+function Redirect({ to }: { to: string }) {
+  React.useEffect(() => {
+    navigate(to, { replace: true });
+  }, [to]);
+  return <FullPageLoader />;
+}
+
+function Router() {
+  const { path } = useLocation();
+  const { account } = useSession();
+
+  // Public pages.
+  if (path === PATHS.login) return <LoginScreen />;
+  if (path === PATHS.signup) return <SignupScreen />;
+  if (path === PATHS.forgot) return <ForgotScreen />;
+  if (path === PATHS.reset) return <ResetScreen />;
+  const inv = match(`${PATHS.invitation}/:id`, path);
+  if (inv) return <InvitationScreen id={inv.id} />;
+
+  if (!account) return <FullPageLoader />;
+  if (path === "/" || path === "") return <Redirect to={account.authenticated ? PATHS.app : PATHS.login} />;
+  if (!path.startsWith(PATHS.app)) return <NotFoundScreen />;
+  if (!account.authenticated) return <Redirect to={`${PATHS.login}?suite=${encodeURIComponent(path)}`} />;
+  if (!account.organization) return <Redirect to={`${PATHS.signup}?etape=organisation`} />;
+
+  if (path === PATHS.onboarding) return <OnboardingScreen />;
+  return (
+    <AppShell>
+      <AppRoutes path={path} />
+    </AppShell>
+  );
+}
+
+function AppRoutes({ path }: { path: string }) {
+  if (path === PATHS.app || path === `${PATHS.app}/`) return <Home />;
+  if (path === PATHS.newsletters) return <NewslettersScreen />;
+  const nl = match(`${PATHS.newsletters}/:id`, path);
+  if (nl) return <EditorScreen key={nl.id} id={nl.id} />;
+  if (path === PATHS.contacts) return <ContactsScreen />;
+  // /app/reglages alone: the column of sections (a phone), the first section beside it (a computer).
+  if (path === PATHS.settingsHome || path === `${PATHS.settingsHome}/`) return <SettingsScreen tab={null} />;
+  const settings = match(`${PATHS.settingsHome}/:tab`, path);
+  if (settings) return <SettingsScreen tab={settings.tab} />;
+  return <NotFoundScreen inApp />;
+}
+
+// Home: with no newsletter software connected, the two-step welcome; otherwise the list.
+function Home() {
+  React.useEffect(() => {
+    void api.connections("platform").then((list) => navigate(list.length ? PATHS.newsletters : PATHS.onboarding, { replace: true }));
+  }, []);
+  return <FullPageLoader />;
+}

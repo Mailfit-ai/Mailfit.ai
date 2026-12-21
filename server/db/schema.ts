@@ -1,0 +1,15 @@
+// Product tables. The account tables (user, session, organization, member, invitation, team,
+// teamMember...) belong to Better Auth, in the same database, and are not described here.
+// Every data table carries a workspace_id: access goes through server/db/scope.ts, the only place
+// that filters by workspace.
+//
+// One file per domain under server/db/schema/; this index re-exports them all.
+
+export * from "./schema/workspaces.js";
+export * from "./schema/newsletters.js";
+export * from "./schema/sends.js";
+export * from "./schema/ai.js";
+export * from "./schema/contacts.js";
+export * from "./schema/newsletter-options.js";
+export * from "./schema/connections.js";
+export * from "./schema/accounts.js";

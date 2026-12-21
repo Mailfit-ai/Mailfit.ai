@@ -1,0 +1,41 @@
+// Integrations: connection, sync, source limits, requests for upcoming integrations.
+
+// Values read in the official documentation on 2026-12-21 (page cited next to each value).
+export const INTEGRATIONS = {
+  // Rate reset headers, in seconds: Resend, Brevo, Pipedrive.
+  resetHeaders: ["ratelimit-reset", "x-sib-ratelimit-reset", "x-ratelimit-reset"],
+  // Timeout of a connection test (shorter than a sync: the client is waiting in front of the screen).
+  testTimeoutMs: 15_000,
+  // Automatic sync of connected integrations: interval, and how often to check.
+  autoSyncEveryMs: 6 * 3600_000,
+  autoSyncPollMs: 5 * 60_000,
+  // Syncs kept in the history of each integration.
+  historyKept: 30,
+  // A disconnected integration keeps its history and settings (without secrets) for this number of days.
+  disconnectedKeptDays: 90,
+  // Load handling (benchmark scripts/bench-import.ts, 2 GB machine): one sync at a time
+  // in the process, the next ones wait their turn.
+  parallelSyncs: 1,
+  // Writing the contacts read: in batches of this size, each in a short transaction, the event
+  // loop taking back control between two batches (other requests and sends get through).
+  writeChunkRows: 5000,
+  // At startup: an interrupted sync (restart, update) is resumed after this delay.
+  resumeDelayMs: 30_000,
+  // Integrations screen: read again at this pace while a sync is waiting its turn or running.
+  pollWhileSyncingMs: 3000,
+} as const;
+
+export const SOURCE_LIMITS = {
+  posthog: {
+    // Query API: 240 per minute, 3 in parallel, 10 s of execution, 50,000 rows at most with an
+    // explicit LIMIT; OFFSET refused with a personal key (posthog.com/docs/api/queries).
+    pageSize: 10_000,
+    paceMs: 300,
+    maxPersons: 200_000,
+    // Activity: window read for the usage time and the last activity (time-bounded query).
+    activityDays: 30,
+    // Contacts read per activity query: at most 48 rows each (24 hours, weekday or weekend), so
+    // 1000 × 48 = 48,000 rows, under the 50,000 cap.
+    activityBatch: 1000,
+  },
+} as const;

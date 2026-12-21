@@ -1,0 +1,50 @@
+import type { PlatformConnector, SourceConnector } from "./types.js";
+import { sesPlatform } from "./platforms/ses.js";
+import { posthogSource } from "./sources/posthog.js";
+import { isExampleProvider } from "../../shared/integrations.js";
+
+// Implementations of the integrations declared in shared/integrations.ts (same identifier).
+
+export const PLATFORM_CONNECTORS: PlatformConnector[] = [
+  sesPlatform,
+];
+
+// Workspace that calls the connector (Ctx): its steps go to PostHog with the organization and the workspace.
+type Caller = {
+  demo?: boolean;
+  userId?: string | null;
+  orgId?: string | null;
+  workspace?: { id: string };
+  deps?: { demo?: { dataset?: string | null } };
+};
+// A demo organization with a data set is a showcase: it has its own simulators.
+const inShowcase = (ctx: Caller) => !!ctx.deps?.demo?.dataset;
+const callerOf = (ctx?: Caller) => (ctx?.workspace?.id ? { userId: ctx.userId ?? null, orgId: ctx.orgId ?? null, workspaceId: ctx.workspace.id } : null);
+
+// In a demo organization (ctx.demo), only the simulators exist; a
+// provider without a simulator is refused (never the real connector).
+export const DEMO_ONLY_SIMULATED = "Compte de démonstration : seules les intégrations simulées se connectent";
+
+export function getPlatform(id: string, ctx?: Caller): PlatformConnector {
+  if (ctx?.demo) {
+    const sim = (inShowcase(ctx) ? showcaseContent()?.platforms : DEMO_PLATFORMS)?.[id];
+    if (!sim) throw new Error(DEMO_ONLY_SIMULATED);
+    return sim;
+  }
+  const c = PLATFORM_CONNECTORS.find((x) => x.id === id);
+  if (!c) throw new Error(`Logiciel de newsletter inconnu : ${id}`);
+  const who = callerOf(ctx);
+  return who && !isExampleProvider(id) ? instrumentPlatform(c, who) : c;
+}
+
+export function getSource(id: string, ctx?: Caller): SourceConnector {
+  if (ctx?.demo) {
+    const sim = (inShowcase(ctx) ? showcaseContent()?.sources : DEMO_SOURCES)?.[id];
+    if (!sim) throw new Error(DEMO_ONLY_SIMULATED);
+    return sim;
+  }
+  const c = SOURCE_CONNECTORS.find((x) => x.id === id);
+  if (!c) throw new Error(`Source inconnue : ${id}`);
+  const who = callerOf(ctx);
+  return who && !isExampleProvider(id) ? instrumentSource(c, who) : c;
+}

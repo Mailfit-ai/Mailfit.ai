@@ -1,0 +1,15 @@
+// Every product value lives here. No hard-coded value anywhere else.
+// One file per domain under shared/config/; this index re-exports them all, so every import stays `shared/config`.
+
+export * from "./config/product.js";
+export * from "./config/addresses.js";
+export * from "./config/accounts.js";
+export * from "./config/ai.js";
+export * from "./config/sending.js";
+export * from "./config/limits.js";
+export * from "./config/security.js";
+export * from "./config/brand.js";
+export * from "./config/interface.js";
+export * from "./config/versions.js";
+export * from "./config/integrations.js";
+export * from "./config/deploy.js";

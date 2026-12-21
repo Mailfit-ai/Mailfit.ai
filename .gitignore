@@ -1,0 +1,17 @@
+node_modules/
+.env
+/data/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+dist/
+outbox/
+test-results/
+# Credentials of the demo account (npm run demo).
+.demo-credentials
+
+# Generated locally, never committed
+captures/
+recette-captures/
+recette-rapports/
