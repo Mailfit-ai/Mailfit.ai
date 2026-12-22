@@ -64,6 +64,15 @@ export const MERGE_SYNTAXES: Record<string, MergeSyntax> = {
     firstName: "FNAME",
     email: "EMAIL",
   },
+  // HubSpot (HubL): {{ contact.firstname }}.
+  hubspot: {
+    field: "{{ contact.{field} }}",
+    conditional: "{% if contact.{field} %}{lead}{{ contact.{field} }}{% else %}{fallback}{% endif %}",
+    case: "asIs",
+    firstName: "firstname",
+    email: "email",
+    rename: { first_name: "firstname", language: "hs_language", subscribed_at: "createdate" },
+  },
 };
 
 export const STAT_KEYS = ["sent", "delivered", "opens", "clicks", "unsubscribes", "bounces"] as const;
@@ -340,6 +349,52 @@ export const PLATFORMS: PlatformSpec[] = [
         images: "ours",
         tracking: "stats",
         scheduling: "ours",
+        rateLimit: { source: "provider" },
+        webhook: "none",
+      },
+    },
+  },
+  {
+    id: "hubspot",
+    kind: "platform",
+    // HubSpot: SPF "include:<id>.spf0N.hubspotemail.net" or "shared.hubspot.com" (HubSpot help); the
+    // DKIM selectors carry the account number (hs1-<id>), so they cannot be guessed.
+    dns: {
+      spf: [
+        { contains: "hubspotemail.net", weight: 3 },
+        { contains: "shared.hubspot.com", weight: 2 },
+      ],
+      dkim: [],
+      mx: [],
+      txt: [],
+    },
+    // Service key: private apps can no longer be created since 26/10/2026 (HubSpot changelog).
+    links: {
+      key: "https://app.hubspot.com/l/developer-keys",
+      docs: "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/account-service-keys",
+      setup: "https://knowledge.hubspot.com/marketing-email/create-marketing-emails-in-the-drag-and-drop-email-editor",
+    },
+    fields: [{ key: "token", type: "secret", required: true }],
+    capabilities: {
+      readAudience: "yes",
+      readUnsubscribed: true,
+      // The marketing email API documents no rendered HTML field: only the plain text.
+      pastCampaigns: "text",
+      // Publishing a marketing email through the API requires Marketing Hub Enterprise: honest degraded mode.
+      send: "manual",
+      sendTest: false,
+      stats: ["sent", "delivered", "opens"],
+      delivery: {
+        audience: "provider",
+        unsubscribe: "providerTag",
+        unsubscribeTag: "{{ unsubscribe_link }}",
+        bounces: "provider",
+        senders: "none",
+        replyTo: "separate",
+        mergeTags: "hubspot",
+        images: "ours",
+        tracking: "stats",
+        scheduling: "provider",
         rateLimit: { source: "provider" },
         webhook: "none",
       },

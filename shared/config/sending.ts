@@ -160,6 +160,15 @@ export const PROVIDERS = {
     // "save" is the draft. "canceled", "canceling", "paused", "archived": uncertain.
     campaignStates: { save: "draft", schedule: "scheduled", sending: "sending", sent: "sent" } as Record<string, CampaignState>,
   },
+  hubspot: {
+    apiBase: "https://api.hubapi.com",
+    contactsPage: 100,
+    batchRead: 100,
+    listAddBatch: 100,
+    pastCampaigns: 3,
+    // Page of a campaign in the HubSpot application (followed by the campaign id).
+    campaignEditUrl: "https://app.hubspot.com/email/edit/",
+  },
   resend: {
     apiBase: "https://api.resend.com",
     userAgent: `${PRODUCT.slug}/0.2`,

@@ -52,6 +52,7 @@ per contact.
 |---|---|
 | Brevo | campaigns |
 | Mailchimp | campaigns |
+| HubSpot Marketing | drafts to review and send in HubSpot |
 | Amazon SES | one email per contact |
 | Resend | one email per contact |
 

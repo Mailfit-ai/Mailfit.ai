@@ -5,6 +5,7 @@ import { hasConnector, PLATFORMS, SOURCES } from "../shared/integrations.js";
 import { PLATFORM_CONNECTORS, SOURCE_CONNECTORS } from "../server/connectors/registry.js";
 import { brevoPlatform } from "../server/connectors/platforms/brevo.js";
 import { mailchimpPlatform, mailchimpHost } from "../server/connectors/platforms/mailchimp.js";
+import { hubspotPlatform } from "../server/connectors/platforms/hubspot.js";
 import { resendPlatform } from "../server/connectors/platforms/resend.js";
 import { header, mockFetch } from "./helpers/http.js";
 
@@ -200,6 +201,41 @@ describe("Mailchimp (HTTP simulated from mailchimp.com/developer)", () => {
     const stats = await mailchimpPlatform.stats!(cfg, deps, { campaignId });
     expect(stats).toEqual({ sent: 1000, opens: 400, clicks: 50, unsubscribes: 3, bounces: 3 });
     expect(stats.delivered).toBeUndefined();
+  });
+});
+
+describe("HubSpot Marketing (HTTP simulated from developers.hubspot.com): manual mode", () => {
+  it("audience with unsubscribes, MANUAL list filled by identifiers, draft without sending", async () => {
+    const { deps, calls } = mockFetch((url, init) => {
+      if (url.pathname === "/crm/v3/objects/contacts" && !url.searchParams.get("after"))
+        return {
+          body: { results: [{ id: "1", properties: { email: "A@example.com", hs_email_optout: "true", firstname: "Ana" } }], paging: { next: { after: "2" } } },
+        };
+      if (url.pathname === "/crm/v3/objects/contacts") return { body: { results: [{ id: "2", properties: { email: "b@example.com", hs_language: "fr" } }] } };
+      if (url.pathname === "/crm/v3/lists") return { body: { list: { listId: "77" } } };
+      if (url.pathname === "/crm/v3/objects/contacts/batch/read") {
+        const inputs = JSON.parse(String(init.body)).inputs as { id: string }[];
+        return { body: { results: inputs.filter((x) => x.id !== "absent@example.com").map((x, i) => ({ id: String(100 + i) })) } };
+      }
+      if (url.pathname === "/crm/v3/lists/77/memberships/add") return { body: { recordsIdsAdded: [] } };
+      if (url.pathname === "/marketing/v3/emails") return { body: { id: "e5" } };
+      return { status: 404, body: {} };
+    });
+    const aud = await hubspotPlatform.readAudience!({ token: "pat" }, deps);
+    expect(aud.records.map((r) => r.email)).toEqual(["a@example.com", "b@example.com"]);
+    expect(aud.unsubscribed).toEqual(["a@example.com"]);
+    const list = await hubspotPlatform.campaigns!.createList({ token: "pat" }, deps, { name: "N", size: 2 });
+    expect(list).toEqual({ listId: "77" });
+    expect(await hubspotPlatform.campaigns!.addContacts({ token: "pat" }, deps, "77", ["a@example.com", "absent@example.com"])).toEqual({ missing: 1 });
+    expect(calls.find((c) => c.url.pathname === "/crm/v3/lists")!.body).toEqual({ name: "N", objectTypeId: "0-1", processingType: "MANUAL" });
+    expect(calls.find((c) => c.url.pathname.endsWith("/memberships/add"))!.init.method).toBe("PUT");
+    await hubspotPlatform.campaigns!.createCampaign({ token: "pat" }, { ...deps }, { ...content, replyTo: "reponses@example.com" }, "77");
+    const email = calls.find((c) => c.url.pathname === "/marketing/v3/emails")!.body;
+    // Gap 2 of the report: replyTo = sending address, customReplyTo = "reply-to"; lists as strings.
+    expect(email.from).toEqual({ fromName: "Marque", replyTo: "news@example.com", customReplyTo: "reponses@example.com" });
+    expect(email.to.contactIlsLists.include).toEqual(["77"]);
+    expect(hubspotPlatform.campaigns!.sendCampaign).toBeUndefined();
+    expect(header(calls[0].init, "Authorization")).toBe("Bearer pat");
   });
 });
 

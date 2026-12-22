@@ -1,6 +1,7 @@
 import type { PlatformConnector, SourceConnector } from "./types.js";
 import { brevoPlatform } from "./platforms/brevo.js";
 import { mailchimpPlatform } from "./platforms/mailchimp.js";
+import { hubspotPlatform } from "./platforms/hubspot.js";
 import { sesPlatform } from "./platforms/ses.js";
 import { resendPlatform } from "./platforms/resend.js";
 import { stripeSource } from "./sources/stripe.js";
@@ -14,6 +15,7 @@ import { isExampleProvider } from "../../shared/integrations.js";
 export const PLATFORM_CONNECTORS: PlatformConnector[] = [
   brevoPlatform,
   mailchimpPlatform,
+  hubspotPlatform,
   sesPlatform,
   resendPlatform,
 ];
