@@ -14,6 +14,7 @@ import { registerNewsletterRoutes } from "./newsletters/routes.js";
 import { registerAudienceRoutes } from "./audience/routes.js";
 import { registerSendingPublicRoutes, registerSendingRoutes } from "./sending/routes.js";
 import { registerStatsRoutes } from "./stats/routes.js";
+import { registerExclusionRoutes } from "./exclusions/routes.js";
 
 // The application: hooks, then the routes of each domain, in a fixed order (the route list and the isolation test
 // read it). Each domain registers its own routes with the `route` helper (verified context, server/http/context.ts).
@@ -64,6 +65,7 @@ export function buildApp(s: Services, opts: { logger?: boolean; interfaceDir?: s
   // Hosted unsubscribe and provider notifications (no session, raw body).
   registerSendingPublicRoutes(app, s);
   registerStatsRoutes(route);
+  registerExclusionRoutes(route);
 
   return app;
 }

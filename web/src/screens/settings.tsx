@@ -2,6 +2,7 @@ import * as React from "react";
 import { ArrowLeft, Ban, Briefcase, Building2, CreditCard, KeyRound, LogOut, Plug, Send, Sparkles, Tags, User, Users } from "lucide-react";
 import { Button } from "../components/ui";
 import { useSignOut } from "../components/app-shell";
+import { ExclusionsTab } from "./settings-exclusions";
 // API and MCP: the API keys and the MCP server.
 // Unsubscribe categories.
 // Local edition: the installation's own AI and enrichment key.
@@ -23,6 +24,7 @@ const SECTIONS: { id: SectionId; icon: React.ReactNode; Content: () => React.Rea
   [
   ],
   [
+    { id: "exclusions", icon: <Ban />, Content: ExclusionsTab },
   ],
 ];
 
