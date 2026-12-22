@@ -187,6 +187,7 @@ export const PROVIDERS = {
     lastSeenWindowDays: 365,
     recentSessionsDays: 30,
   },
+  pipedrive: { pageSize: 500, defaultHost: "https://api.pipedrive.com" },
   mongodb: { batchSize: 1000, maxDocs: 500_000 },
 } as const;
 

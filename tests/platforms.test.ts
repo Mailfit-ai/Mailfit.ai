@@ -7,6 +7,8 @@ import { brevoPlatform } from "../server/connectors/platforms/brevo.js";
 import { mailchimpPlatform, mailchimpHost } from "../server/connectors/platforms/mailchimp.js";
 import { hubspotPlatform } from "../server/connectors/platforms/hubspot.js";
 import { resendPlatform } from "../server/connectors/platforms/resend.js";
+import { hubspotCrmSource } from "../server/connectors/sources/hubspot-crm.js";
+import { pipedriveSource } from "../server/connectors/sources/pipedrive.js";
 import { header, mockFetch } from "./helpers/http.js";
 
 const content = {
@@ -259,5 +261,76 @@ describe("Resend (HTTP simulated from resend.com/docs)", () => {
     // Repeated parameters without brackets (resend.com/docs/api-reference/emails/get-metrics).
     expect(calls.at(-1)!.url.searchParams.getAll("email_id")).toEqual(["m1", "m2"]);
     expect(calls.at(-1)!.url.searchParams.get("metrics")).toContain("unique_opened");
+  });
+});
+
+describe("CRM sources (simulated HTTP)", () => {
+  it("HubSpot CRM: typed and renamed properties", async () => {
+    const { deps } = mockFetch((url) => {
+      if (url.pathname === "/crm/v3/properties/contacts")
+        return {
+          body: {
+            results: [
+              { name: "lifecyclestage", type: "enumeration" },
+              { name: "num_associated_deals", type: "number" },
+              { name: "createdate", type: "datetime" },
+            ],
+          },
+        };
+      if (url.pathname === "/crm/v3/objects/contacts")
+        return {
+          body: {
+            results: [
+              { id: "1", properties: { email: "A@example.com", lifecyclestage: "customer", num_associated_deals: "2", createdate: "2025-05-01T10:00:00Z" } },
+            ],
+          },
+        };
+      return { status: 404, body: {} };
+    });
+    const { records } = pullResult(await hubspotCrmSource.pull({ token: "pat" }, deps));
+    expect(records[0]).toEqual({ email: "a@example.com", attrs: { lifecycle_stage: "customer", deals_count: 2, contact_since: "2025-05-01T10:00:00.000Z" } });
+  });
+
+  it("Pipedrive: company domain, people by cursor, won and open deals", async () => {
+    const { deps, calls } = mockFetch((url) => {
+      if (url.pathname === "/v1/users/me") return { body: { data: { company_domain: "acme", company_name: "Acme" } } };
+      if (url.pathname === "/api/v2/persons" && !url.searchParams.get("cursor"))
+        return {
+          body: {
+            data: [{ id: 1, emails: [{ value: "Lea@Example.com", primary: true }], add_time: "2025-01-02T00:00:00Z", org_id: 9 }],
+            additional_data: { next_cursor: "n2" },
+          },
+        };
+      if (url.pathname === "/api/v2/persons")
+        return { body: { data: [{ id: 2, emails: [], add_time: "2025-01-02T00:00:00Z" }], additional_data: { next_cursor: null } } };
+      if (url.pathname === "/api/v2/deals")
+        return {
+          body: {
+            data: [
+              { person_id: 1, status: "won", value: 1200, won_time: "2026-03-01T00:00:00Z" },
+              { person_id: 1, status: "open", stage_id: 4, value: 500, update_time: "2026-12-01" },
+            ],
+          },
+        };
+      if (url.pathname === "/api/v2/stages") return { body: { data: [{ id: 4, name: "Proposition" }] } };
+      return { status: 404, body: {} };
+    });
+    const { records } = pullResult(await pipedriveSource.pull({ apiToken: "tok" }, deps));
+    expect(calls.filter((c) => c.url.host === "acme.pipedrive.com").length).toBeGreaterThan(0);
+    expect(header(calls[0].init, "x-api-token")).toBe("tok");
+    expect(records).toEqual([
+      {
+        email: "lea@example.com",
+        attrs: {
+          contact_since: "2025-01-02T00:00:00.000Z",
+          has_organization: true,
+          open_deals: 1,
+          won_deals: 1,
+          won_value: 1200,
+          open_deal_stage: "Proposition",
+          last_won_at: "2026-03-01T00:00:00.000Z",
+        },
+      },
+    ]);
   });
 });

@@ -53,6 +53,14 @@ export const SOURCE_LIMITS = {
     paceMs: 110,
     maxContacts: 200_000,
   },
+  pipedrive: {
+    // Custom fields requested per call: 15 at most (custom_fields parameter of /api/v2/persons).
+    customFieldsPerCall: 15,
+    // Custom fields read (beyond this, the next ones are ignored).
+    maxCustomFields: 40,
+    maxPersons: 200_000,
+    paceMs: 120,
+  },
   mongodb: {
     serverSelectionTimeoutMs: 8000,
     connectTimeoutMs: 8000,

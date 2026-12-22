@@ -536,6 +536,12 @@ export const SOURCES: SourceSpec[] = [
     ],
   },
   {
+    id: "pipedrive",
+    kind: "source",
+    links: { key: "https://app.pipedrive.com/settings/api", docs: "https://pipedrive.readme.io/docs/how-to-find-the-api-token" },
+    fields: [{ key: "apiToken", type: "secret", required: true }],
+  },
+  {
     id: "mongodb",
     kind: "source",
     discover: true,
