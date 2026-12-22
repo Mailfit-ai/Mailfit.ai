@@ -173,6 +173,7 @@ function Sidebar() {
         <NavItem to={PATHS.newsletters} icon={<Mails />} label={N.newsletters} active={path.startsWith(PATHS.newsletters)} />
         <NavItem to={PATHS.stats} icon={<BarChart3 />} label={N.stats} active={path.startsWith(PATHS.stats)} />
         <NavItem to={PATHS.contacts} icon={<Users />} label={N.contacts} active={path.startsWith(PATHS.contacts)} />
+        <NavItem to={PATHS.brand} icon={<Palette />} label={N.brand} active={path.startsWith(PATHS.brand)} />
         <NavItem to={PATHS.settingsHome} icon={<Settings />} label={N.settings} active={path.startsWith(PATHS.settingsHome)} />
       </nav>
       <div className="mt-auto grid gap-3 p-3">

@@ -12,6 +12,7 @@ import { registerAccountRoutes } from "./accounts/routes.js";
 import { registerConnectionRoutes } from "./connections/routes.js";
 import { registerNewsletterRoutes } from "./newsletters/routes.js";
 import { registerAudienceRoutes } from "./audience/routes.js";
+import { registerBrandRoutes } from "./brand/routes.js";
 import { registerSendingPublicRoutes, registerSendingRoutes } from "./sending/routes.js";
 import { registerStatsRoutes } from "./stats/routes.js";
 import { registerExclusionRoutes } from "./exclusions/routes.js";
@@ -61,6 +62,7 @@ export function buildApp(s: Services, opts: { logger?: boolean; interfaceDir?: s
   registerConnectionRoutes(route);
   registerNewsletterRoutes(route);
   registerAudienceRoutes(route);
+  registerBrandRoutes(route);
   registerSendingRoutes(route);
   // Hosted unsubscribe and provider notifications (no session, raw body).
   registerSendingPublicRoutes(app, s);

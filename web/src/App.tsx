@@ -10,6 +10,7 @@ import { NewslettersScreen } from "./screens/newsletters";
 import { EditorScreen } from "./screens/editor";
 import { StatsScreen } from "./screens/stats";
 import { ContactsScreen } from "./screens/contacts";
+import { BrandScreen } from "./screens/brand";
 import { SettingsScreen } from "./screens/settings";
 import { ErrorBoundary, FullPageLoader, NotFoundScreen } from "./screens/system";
 
@@ -67,6 +68,7 @@ function AppRoutes({ path }: { path: string }) {
   const st = match(`${PATHS.stats}/:id`, path);
   if (st) return <StatsScreen id={st.id} />;
   if (path === PATHS.contacts) return <ContactsScreen />;
+  if (path === PATHS.brand) return <BrandScreen />;
   // /app/reglages alone: the column of sections (a phone), the first section beside it (a computer).
   if (path === PATHS.settingsHome || path === `${PATHS.settingsHome}/`) return <SettingsScreen tab={null} />;
   const settings = match(`${PATHS.settingsHome}/:tab`, path);
