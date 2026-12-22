@@ -130,6 +130,26 @@ export type ContactStatus = (typeof CONTACT_STATUSES)[number];
 
 // Addresses and batch sizes of third-party APIs (read in their official documentation, December 2026).
 export const PROVIDERS = {
+  brevo: {
+    apiBase: "https://api.brevo.com/v3",
+    contactsPage: 1000,
+    listContactsPage: 500,
+    foldersPage: 50,
+    maxPagedScan: 5000,
+    readPaceMs: 110,
+    listAddBatch: 150,
+    folderName: PRODUCT.name,
+    pastCampaigns: 3,
+    // Page of a campaign in the Brevo application (followed by the campaign id).
+    campaignEditUrl: "https://app.brevo.com/marketing-campaign/edit/",
+    // Campaign state (GET /emailCampaigns/{id}, status field), from the public documentation, without a real
+    // test. Only "draft" allows giving the send order again; a state missing from this table stays uncertain
+    // ("suspended" included: a suspended send may have partly gone out).
+    campaignStates: { draft: "draft", sent: "sent", archive: "sent", queued: "sending", in_process: "sending", inReview: "scheduled" } as Record<
+      string,
+      CampaignState
+    >,
+  },
   resend: {
     apiBase: "https://api.resend.com",
     userAgent: `${PRODUCT.slug}/0.2`,

@@ -46,6 +46,15 @@ export interface MergeSyntax {
 }
 
 export const MERGE_SYNTAXES: Record<string, MergeSyntax> = {
+  // Brevo: {{ contact.FIRSTNAME }} (developers.brevo.com/docs/node-smtp-relay-example). The {% if %} block follows
+  // common Brevo usage; the help page that describes it refuses automated reads (not checked).
+  brevo: {
+    field: "{{ contact.{field} }}",
+    conditional: "{% if contact.{field} %}{lead}{{ contact.{field} }}{% else %}{fallback}{% endif %}",
+    case: "upper",
+    firstName: "FIRSTNAME",
+    email: "EMAIL",
+  },
 };
 
 export const STAT_KEYS = ["sent", "delivered", "opens", "clicks", "unsubscribes", "bounces"] as const;
@@ -221,6 +230,63 @@ const SES_REGIONS = [
 ];
 
 export const PLATFORMS: PlatformSpec[] = [
+  {
+    id: "brevo",
+    kind: "platform",
+    // Brevo: DKIM brevo1/brevo2 as CNAME to *.dkim.brevo.com (collected on brevo.com), old "mail._domainkey"
+    // (Sendinblue), SPF spf.brevo.com or spf.sendinblue.com, "brevo-code:" verification TXT.
+    dns: {
+      spf: [
+        { contains: "spf.brevo.com", weight: 3 },
+        { contains: "spf.sendinblue.com", weight: 3 },
+      ],
+      dkim: [
+        { selector: "brevo1", cnameContains: "dkim.brevo.com", weight: 3 },
+        { selector: "brevo2", cnameContains: "dkim.brevo.com", weight: 3 },
+        { selector: "mail", weight: 1 },
+      ],
+      mx: [],
+      txt: [
+        { startsWith: "brevo-code:", weight: 3 },
+        { startsWith: "Sendinblue-code:", weight: 3 },
+      ],
+    },
+    links: {
+      key: "https://app.brevo.com/settings/keys/api",
+      docs: "https://developers.brevo.com/docs/getting-started",
+      setup: "https://app.brevo.com/senders",
+    },
+    fields: [
+      { key: "apiKey", type: "secret", required: true },
+      // The newsletter's subscriber list (otherwise: all contacts of the account).
+      { key: "listId", type: "text", required: false, pattern: "^\\d{0,12}$" },
+      { key: "folderId", type: "text", required: false, pattern: "^\\d{0,12}$", advanced: true },
+    ],
+    capabilities: {
+      readAudience: "yes",
+      readUnsubscribed: true,
+      pastCampaigns: "html",
+      send: "campaigns",
+      sendTest: true,
+      stats: ["sent", "delivered", "opens", "clicks", "unsubscribes", "bounces"],
+      // Brevo offers marketing webhooks (POST /webhooks, marketing type): not plugged in, Brevo itself drops
+      // bounces and unsubscribed contacts, and statistics are read through the API.
+      delivery: {
+        audience: "provider",
+        unsubscribe: "providerTag",
+        unsubscribeTag: "{{ unsubscribe }}",
+        bounces: "provider",
+        senders: "read",
+        replyTo: "separate",
+        mergeTags: "brevo",
+        images: "ours",
+        tracking: "stats",
+        scheduling: "ours",
+        rateLimit: { source: "provider" },
+        webhook: "none",
+      },
+    },
+  },
   {
     id: "ses",
     kind: "platform",

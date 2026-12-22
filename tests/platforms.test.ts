@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { EXAMPLE } from "../shared/config.js";
 import { hasConnector, PLATFORMS, SOURCES } from "../shared/integrations.js";
 import { PLATFORM_CONNECTORS, SOURCE_CONNECTORS } from "../server/connectors/registry.js";
+import { brevoPlatform } from "../server/connectors/platforms/brevo.js";
 import { resendPlatform } from "../server/connectors/platforms/resend.js";
 import { header, mockFetch } from "./helpers/http.js";
 
@@ -44,6 +45,86 @@ describe("catalog and connectors: the declared capabilities are the implemented 
       ).toBeTruthy();
     expect(SOURCE_CONNECTORS).toHaveLength(SOURCES.length);
     expect(PLATFORMS.some((p) => p.id.includes("pipedrive"))).toBe(false);
+  });
+});
+
+describe("Brevo (HTTP simulated from developers.brevo.com)", () => {
+  it("test, paginated audience with unsubscribes, past campaigns as HTML", async () => {
+    const page = (offset: number) =>
+      Array.from({ length: offset === 0 ? 1000 : 2 }, (_, i) => ({
+        email: `P${offset + i}@Example.com`,
+        emailBlacklisted: offset + i === 1,
+        attributes: { PRENOM: "Léa", PLAN: "Pro" },
+        createdAt: "2025-01-01T00:00:00.000Z",
+      }));
+    const { deps, calls } = mockFetch((url) => {
+      if (url.pathname === "/v3/account") return { body: { companyName: "Marque", email: "a@example.com" } };
+      if (url.pathname === "/v3/contacts" && url.searchParams.get("limit") === "1") return { body: { contacts: [], count: 1002 } };
+      if (url.pathname === "/v3/contacts") return { body: { contacts: page(Number(url.searchParams.get("offset"))), count: 1002 } };
+      if (url.pathname === "/v3/contacts/lists") return { body: { lists: [], count: 4 } };
+      if (url.pathname === "/v3/emailCampaigns") return { body: { campaigns: [{ id: 7, name: "Nov", subject: "S", sentDate: "2026-11-01" }], count: 12 } };
+      if (url.pathname === "/v3/emailCampaigns/7") return { body: { id: 7, htmlContent: "<html>passé</html>" } };
+      return { status: 404, body: {} };
+    });
+    expect(await brevoPlatform.test({ apiKey: "xkeysib" }, deps)).toMatchObject({ account: "Marque", contacts: 1002, lists: 4, campaigns: 12 });
+    expect(header(calls[0].init, "api-key")).toBe("xkeysib");
+    const aud = await brevoPlatform.readAudience!({ apiKey: "k" }, deps);
+    expect(aud.records).toHaveLength(1002);
+    expect(aud.records[0]).toMatchObject({ email: "p0@example.com", attrs: { prenom: "Léa", plan: "Pro" } });
+    expect(aud.unsubscribed).toEqual(["p1@example.com"]);
+    const past = await brevoPlatform.pastCampaigns!({ apiKey: "k" }, deps);
+    expect(past[0].html).toBe("<html>passé</html>");
+  });
+
+  it("one list per cohort (folder required, batches of 150), then campaign, send, test and statistics", async () => {
+    const { deps, calls } = mockFetch((url, init) => {
+      if (url.pathname === "/v3/contacts/folders" && init.method !== "POST") return { body: { folders: [] } };
+      if (url.pathname === "/v3/contacts/folders") return { status: 201, body: { id: 3 } };
+      if (url.pathname === "/v3/contacts/lists") return { status: 201, body: { id: 41 } };
+      if (url.pathname === "/v3/contacts/lists/41/contacts/add") return { status: 201, body: { contacts: { success: [], failure: ["x@example.com"] } } };
+      if (url.pathname === "/v3/emailCampaigns" && init.method === "POST") return { status: 201, body: { id: 99 } };
+      if (url.pathname === "/v3/emailCampaigns/99/sendNow") return { status: 204, body: undefined };
+      if (url.pathname === "/v3/emailCampaigns/99/sendTest") return { status: 204, body: undefined };
+      if (url.pathname === "/v3/emailCampaigns/99")
+        return {
+          body: {
+            statistics: { globalStats: { sent: 300, delivered: 296, uniqueViews: 120, uniqueClicks: 30, unsubscriptions: 2, hardBounces: 1, softBounces: 3 } },
+          },
+        };
+      return { status: 404, body: {} };
+    });
+    const emails = Array.from({ length: 300 }, (_, i) => `p${i}@example.com`);
+    const list = await brevoPlatform.campaigns!.createList({ apiKey: "k" }, deps, { name: "N - C", size: emails.length });
+    expect(list).toEqual({ listId: "41" });
+    expect(await brevoPlatform.campaigns!.addContacts({ apiKey: "k" }, deps, "41", emails)).toEqual({ missing: 2 });
+    const listCall = calls.find((c) => c.url.pathname === "/v3/contacts/lists")!;
+    expect(listCall.body).toEqual({ name: "N - C", folderId: 3 });
+    expect(calls.filter((c) => c.url.pathname.endsWith("/contacts/add")).map((c) => c.body.emails.length)).toEqual([150, 150]);
+    const { campaignId } = await brevoPlatform.campaigns!.createCampaign({ apiKey: "k" }, deps, content, "41");
+    const create = calls.find((c) => c.url.pathname === "/v3/emailCampaigns" && c.init.method === "POST")!;
+    expect(create.body).toMatchObject({
+      subject: "Objet",
+      previewText: "Pré",
+      sender: { name: "Marque", email: "news@example.com" },
+      htmlContent: "<p>h</p>",
+      recipients: { listIds: [41] },
+    });
+    await brevoPlatform.campaigns!.sendCampaign!({ apiKey: "k" }, deps, campaignId);
+    await brevoPlatform.campaigns!.sendTest!({ apiKey: "k" }, deps, campaignId, "moi@example.com");
+    expect(calls.find((c) => c.url.pathname.endsWith("/sendTest"))!.body).toEqual({ emailTo: ["moi@example.com"] });
+    expect(await brevoPlatform.stats!({ apiKey: "k" }, deps, { campaignId })).toEqual({
+      sent: 300,
+      delivered: 296,
+      opens: 120,
+      clicks: 30,
+      unsubscribes: 2,
+      bounces: 4,
+    });
+  });
+
+  it("insufficient credits (402): permanent error", async () => {
+    const { deps } = mockFetch(() => ({ status: 402, body: { code: "not_enough_credits" } }));
+    await expect(brevoPlatform.campaigns!.sendCampaign!({ apiKey: "k" }, deps, "1")).rejects.toMatchObject({ transient: false });
   });
 });
 
