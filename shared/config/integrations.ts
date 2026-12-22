@@ -48,6 +48,11 @@ export const SOURCE_LIMITS = {
     // 1000 × 48 = 48,000 rows, under the 50,000 cap.
     activityBatch: 1000,
   },
+  hubspot: {
+    // 100 requests per 10 seconds on the free and Starter plans (developers.hubspot.com/docs/api/usage-details).
+    paceMs: 110,
+    maxContacts: 200_000,
+  },
   mongodb: {
     serverSelectionTimeoutMs: 8000,
     connectTimeoutMs: 8000,

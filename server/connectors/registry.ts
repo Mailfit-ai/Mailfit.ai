@@ -6,6 +6,7 @@ import { sesPlatform } from "./platforms/ses.js";
 import { resendPlatform } from "./platforms/resend.js";
 import { stripeSource } from "./sources/stripe.js";
 import { posthogSource } from "./sources/posthog.js";
+import { hubspotCrmSource } from "./sources/hubspot-crm.js";
 import { mongodbSource } from "./sources/mongodb.js";
 import { csvSource } from "./sources/csv.js";
 import { isExampleProvider } from "../../shared/integrations.js";

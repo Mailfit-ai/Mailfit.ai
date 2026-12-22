@@ -523,6 +523,19 @@ export const SOURCES: SourceSpec[] = [
     ],
   },
   {
+    id: "hubspot_crm",
+    kind: "source",
+    logo: "hubspot",
+    links: {
+      key: "https://app.hubspot.com/l/developer-keys",
+      docs: "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/account-service-keys",
+    },
+    fields: [
+      { key: "token", type: "secret", required: true },
+      { key: "extraProperties", type: "text", required: false, advanced: true },
+    ],
+  },
+  {
     id: "mongodb",
     kind: "source",
     discover: true,
