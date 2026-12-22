@@ -4,6 +4,7 @@
 export * from "./config/product.js";
 export * from "./config/addresses.js";
 export * from "./config/accounts.js";
+export * from "./config/plans.js";
 export * from "./config/ai.js";
 export * from "./config/sending.js";
 export * from "./config/limits.js";

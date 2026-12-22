@@ -176,6 +176,18 @@ function Sidebar() {
         <NavItem to={PATHS.settingsHome} icon={<Settings />} label={N.settings} active={path.startsWith(PATHS.settingsHome)} />
       </nav>
       <div className="mt-auto grid gap-3 p-3">
+        {quota && (
+          <Tip content={t.billing.unitHint}>
+            <Link
+              to={PATHS.settings("billing")}
+              className="grid gap-2 rounded-lg border border-sidebar-border bg-sidebar-active px-3 py-2.5 shadow-xs outline-none transition-colors hover:border-input/50 focus-visible:ring-2 focus-visible:ring-ring"
+              data-testid="quota"
+            >
+              <span className="text-xs leading-snug text-muted-foreground">{fmt(N.quota, { used: num(quota.used), limit: num(quota.limit) })}</span>
+              <Progress value={(quota.used / quota.limit) * 100} />
+            </Link>
+          </Tip>
+        )}
         <UserMenu />
       </div>
     </div>

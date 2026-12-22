@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "e2e": "tsx scripts/e2e.ts",
+    "plan": "tsx scripts/plan.ts",
     "record": "AI_RECORD=1 tsx scripts/e2e.ts",
     "deadcode": "knip"
   },
