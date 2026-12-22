@@ -4,6 +4,7 @@ import { EXAMPLE } from "../shared/config.js";
 import { hasConnector, PLATFORMS, SOURCES } from "../shared/integrations.js";
 import { PLATFORM_CONNECTORS, SOURCE_CONNECTORS } from "../server/connectors/registry.js";
 import { brevoPlatform } from "../server/connectors/platforms/brevo.js";
+import { mailchimpPlatform, mailchimpHost } from "../server/connectors/platforms/mailchimp.js";
 import { resendPlatform } from "../server/connectors/platforms/resend.js";
 import { header, mockFetch } from "./helpers/http.js";
 
@@ -125,6 +126,80 @@ describe("Brevo (HTTP simulated from developers.brevo.com)", () => {
   it("insufficient credits (402): permanent error", async () => {
     const { deps } = mockFetch(() => ({ status: 402, body: { code: "not_enough_credits" } }));
     await expect(brevoPlatform.campaigns!.sendCampaign!({ apiKey: "k" }, deps, "1")).rejects.toMatchObject({ transient: false });
+  });
+});
+
+describe("Mailchimp (HTTP simulated from mailchimp.com/developer)", () => {
+  it("host taken from the key, Bearer, members and unsubscribes", async () => {
+    expect(mailchimpHost("abc-us19")).toBe("https://us19.api.mailchimp.com");
+    expect(mailchimpHost("abc")).toBe("https://api.mailchimp.com");
+    const { deps, calls } = mockFetch((url) => {
+      if (url.pathname === "/3.0/lists" && url.searchParams.get("count") === "1") return { body: { lists: [{ id: "L1" }] } };
+      if (url.pathname === "/3.0/lists/L1/members")
+        return {
+          body: {
+            members: [
+              {
+                email_address: "A@example.com",
+                status: "subscribed",
+                merge_fields: { FNAME: "Ana", PLAN: "" },
+                language: "fr",
+                location: { country_code: "FR" },
+              },
+              { email_address: "b@example.com", status: "unsubscribed", merge_fields: {} },
+              { email_address: "c@example.com", status: "cleaned", merge_fields: {} },
+            ],
+          },
+        };
+      return { status: 404, body: {} };
+    });
+    const aud = await mailchimpPlatform.readAudience!({ apiKey: "k-us19" }, deps);
+    expect(calls[0].url.host).toBe("us19.api.mailchimp.com");
+    expect(header(calls[0].init, "Authorization")).toBe("Bearer k-us19");
+    expect(aud.records[0]).toMatchObject({ email: "a@example.com", attrs: { fname: "Ana", language: "fr", country: "FR" } });
+    expect(aud.unsubscribed).toEqual(["b@example.com", "c@example.com"]);
+  });
+
+  it('static segment in batches of 500, campaign on that segment, content, send, report without "delivered"', async () => {
+    const { deps, calls } = mockFetch((url, init) => {
+      if (url.pathname === "/3.0/lists/L1/segments") return { body: { id: 55 } };
+      if (url.pathname === "/3.0/lists/L1/segments/55")
+        return { body: { total_added: init.body ? JSON.parse(String(init.body)).members_to_add.length - 1 : 0 } };
+      if (url.pathname === "/3.0/campaigns") return { body: { id: "c9" } };
+      if (url.pathname === "/3.0/campaigns/c9/content") return { body: {} };
+      if (url.pathname === "/3.0/campaigns/c9/actions/send") return { status: 204, body: undefined };
+      if (url.pathname === "/3.0/reports/c9")
+        return {
+          body: {
+            emails_sent: 1000,
+            opens: { unique_opens: 400 },
+            clicks: { unique_subscriber_clicks: 50 },
+            unsubscribed: 3,
+            bounces: { hard_bounces: 2, soft_bounces: 1 },
+          },
+        };
+      return { status: 404, body: {} };
+    });
+    const cfg = { apiKey: "k-us1", audienceId: "L1" };
+    const emails = Array.from({ length: 1000 }, (_, i) => `p${i}@example.com`);
+    const list = await mailchimpPlatform.campaigns!.createList(cfg, deps, { name: "N", size: emails.length });
+    expect(list).toEqual({ listId: "L1:55" });
+    expect(await mailchimpPlatform.campaigns!.addContacts(cfg, deps, list.listId, emails)).toEqual({ missing: 2 });
+    expect(calls.filter((c) => c.url.pathname === "/3.0/lists/L1/segments/55")).toHaveLength(2);
+    const { campaignId } = await mailchimpPlatform.campaigns!.createCampaign(cfg, deps, content, list.listId);
+    // Content set after the identifier is saved (a resume does not recreate the campaign).
+    await mailchimpPlatform.campaigns!.setContent!(cfg, deps, campaignId, content);
+    const create = calls.find((c) => c.url.pathname === "/3.0/campaigns")!;
+    expect(create.body).toMatchObject({
+      type: "regular",
+      recipients: { list_id: "L1", segment_opts: { saved_segment_id: 55 } },
+      settings: { subject_line: "Objet", from_name: "Marque", reply_to: "news@example.com" },
+    });
+    expect(calls.find((c) => c.url.pathname === "/3.0/campaigns/c9/content")!.body).toEqual({ html: "<p>h</p>", plain_text: "t" });
+    await mailchimpPlatform.campaigns!.sendCampaign!(cfg, deps, campaignId);
+    const stats = await mailchimpPlatform.stats!(cfg, deps, { campaignId });
+    expect(stats).toEqual({ sent: 1000, opens: 400, clicks: 50, unsubscribes: 3, bounces: 3 });
+    expect(stats.delivered).toBeUndefined();
   });
 });
 

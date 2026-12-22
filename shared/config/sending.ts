@@ -150,6 +150,16 @@ export const PROVIDERS = {
       CampaignState
     >,
   },
+  mailchimp: {
+    apiPath: "/3.0",
+    defaultHost: "https://api.mailchimp.com",
+    membersPage: 1000,
+    segmentBatch: 500,
+    pastCampaigns: 3,
+    // Campaign state (GET /campaigns/{id}, status field), from the public documentation, without a real test.
+    // "save" is the draft. "canceled", "canceling", "paused", "archived": uncertain.
+    campaignStates: { save: "draft", schedule: "scheduled", sending: "sending", sent: "sent" } as Record<string, CampaignState>,
+  },
   resend: {
     apiBase: "https://api.resend.com",
     userAgent: `${PRODUCT.slug}/0.2`,

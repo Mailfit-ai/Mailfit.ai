@@ -55,6 +55,15 @@ export const MERGE_SYNTAXES: Record<string, MergeSyntax> = {
     firstName: "FIRSTNAME",
     email: "EMAIL",
   },
+  // Mailchimp: *|FNAME|* and *|IF:FNAME|*…*|ELSE:|*…*|END:IF|* (mailchimp.com/help/use-conditional-merge-tag-blocks).
+  mailchimp: {
+    field: "*|{field}|*",
+    conditional: "*|IF:{field}|*{lead}*|{field}|**|ELSE:|*{fallback}*|END:IF|*",
+    case: "upper",
+    maxNameLength: 10,
+    firstName: "FNAME",
+    email: "EMAIL",
+  },
 };
 
 export const STAT_KEYS = ["sent", "delivered", "opens", "clicks", "unsubscribes", "bounces"] as const;
@@ -279,6 +288,55 @@ export const PLATFORMS: PlatformSpec[] = [
         senders: "read",
         replyTo: "separate",
         mergeTags: "brevo",
+        images: "ours",
+        tracking: "stats",
+        scheduling: "ours",
+        rateLimit: { source: "provider" },
+        webhook: "none",
+      },
+    },
+  },
+  {
+    id: "mailchimp",
+    kind: "platform",
+    // Mailchimp: DKIM k2 and k3 as CNAME to dkim2.mcsv.net and dkim3.mcsv.net (collected on mailchimp.com),
+    // SPF servers.mcsv.net (old, still common).
+    dns: {
+      spf: [{ contains: "servers.mcsv.net", weight: 2 }],
+      dkim: [
+        { selector: "k2", cnameContains: "mcsv.net", weight: 3 },
+        { selector: "k3", cnameContains: "mcsv.net", weight: 3 },
+        { selector: "k1", cnameContains: "mcsv.net", weight: 3 },
+      ],
+      mx: [],
+      txt: [],
+    },
+    links: {
+      key: "https://us1.admin.mailchimp.com/account/api/",
+      docs: "https://mailchimp.com/developer/marketing/guides/quick-start/",
+      setup: "https://mailchimp.com/help/set-up-email-domain-authentication/",
+    },
+    fields: [
+      { key: "apiKey", type: "secret", required: true },
+      { key: "audienceId", type: "text", required: false, pattern: "^[A-Za-z0-9]{0,20}$" },
+    ],
+    capabilities: {
+      readAudience: "yes",
+      readUnsubscribed: true,
+      pastCampaigns: "html",
+      send: "campaigns",
+      sendTest: true,
+      stats: ["sent", "opens", "clicks", "unsubscribes", "bounces"],
+      // Sending domains read by GET /verified-domains. No distinct sender address: "reply_to" serves
+      // as both sender and reply-to.
+      delivery: {
+        audience: "provider",
+        unsubscribe: "providerTag",
+        unsubscribeTag: "*|UNSUB|*",
+        bounces: "provider",
+        senders: "read",
+        replyTo: "sameAsFrom",
+        mergeTags: "mailchimp",
         images: "ours",
         tracking: "stats",
         scheduling: "ours",

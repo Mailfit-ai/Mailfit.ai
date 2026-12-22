@@ -51,6 +51,7 @@ per contact.
 | Tool | Mode |
 |---|---|
 | Brevo | campaigns |
+| Mailchimp | campaigns |
 | Amazon SES | one email per contact |
 | Resend | one email per contact |
 
