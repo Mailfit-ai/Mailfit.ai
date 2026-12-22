@@ -79,3 +79,4 @@ The registry of integrations and their capabilities is `shared/integrations.ts`;
 | `npm test` | test suite |
 | `npm run typecheck` | TypeScript, no emit |
 | `npm run build` | production build of the interface into `dist/` |
+| `npm run e2e` | full flow of the hosted edition in headless Chrome, recorded AI replies, throwaway database (needs `.env`: run `npm run setup` first; set `CHROME_PATH` outside macOS) |
