@@ -8,6 +8,7 @@ import type { ConnectorDeps } from "./connectors/types.js";
 import type { OrgType, Role } from "../shared/config.js";
 import type { LocaleCode } from "../shared/locales.js";
 import type { Runtime } from "./env.js";
+import type { ProductMail } from "./mail/product.js";
 
 // What exists once for the whole server.
 export interface Services {
@@ -19,6 +20,8 @@ export interface Services {
   // Settings read from the environment (addresses, proxies, production): server/env.ts.
   runtime: Runtime;
   outboxDir?: string;
+  // Product emails (verification, invitations, send alerts). Absent: nothing is sent.
+  mail?: ProductMail;
 }
 
 export interface WorkspaceInfo {
