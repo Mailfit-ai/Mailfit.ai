@@ -493,6 +493,34 @@ export const PLATFORMS: PlatformSpec[] = [
       },
     },
   },
+  {
+    id: "example",
+    kind: "platform",
+    example: true,
+    fields: [],
+    capabilities: {
+      readAudience: "yes",
+      readUnsubscribed: true,
+      pastCampaigns: "html",
+      send: "campaigns",
+      sendTest: true,
+      stats: ["sent", "delivered", "opens", "clicks", "unsubscribes", "bounces"],
+      delivery: {
+        audience: "provider",
+        unsubscribe: "providerTag",
+        unsubscribeTag: "https://example.com/desinscription",
+        bounces: "provider",
+        senders: "none",
+        replyTo: "separate",
+        mergeTags: "ours",
+        images: "ours",
+        tracking: "stats",
+        scheduling: "ours",
+        rateLimit: { source: "provider" },
+        webhook: "none",
+      },
+    },
+  },
 ];
 
 export const SOURCES: SourceSpec[] = [
@@ -557,6 +585,12 @@ export const SOURCES: SourceSpec[] = [
     id: "csv",
     kind: "source",
     fields: [{ key: "content", type: "file", required: true }],
+  },
+  {
+    id: "example_source",
+    kind: "source",
+    example: true,
+    fields: [],
   },
 ];
 

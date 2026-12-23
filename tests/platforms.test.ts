@@ -9,6 +9,7 @@ import { hubspotPlatform } from "../server/connectors/platforms/hubspot.js";
 import { resendPlatform } from "../server/connectors/platforms/resend.js";
 import { hubspotCrmSource } from "../server/connectors/sources/hubspot-crm.js";
 import { pipedriveSource } from "../server/connectors/sources/pipedrive.js";
+import { examplePlatform, exampleSource } from "../server/data/example.js";
 import { header, mockFetch } from "./helpers/http.js";
 
 const content = {
@@ -332,5 +333,20 @@ describe("CRM sources (simulated HTTP)", () => {
         },
       },
     ]);
+  });
+});
+
+describe("Example (fictional company)", () => {
+  it("@example.com addresses and its subdomains only, no real name, unsubscribes, enriched customers", async () => {
+    const { deps } = mockFetch(() => ({ body: {} }));
+    const aud = await examplePlatform.readAudience!({}, deps);
+    expect(aud.records.length).toBe(EXAMPLE.contacts);
+    expect(aud.records.every((r) => /@([a-z0-9-]+\.)?example\.com$/.test(r.email))).toBe(true);
+    expect(aud.unsubscribed.length).toBeGreaterThan(0);
+    const src = pullResult(await exampleSource.pull({}, deps)).records;
+    expect(src.length / aud.records.length).toBeGreaterThan(0.6);
+    // No real domain in the past campaigns: only example.com and its subdomains.
+    const domains = JSON.stringify(await examplePlatform.pastCampaigns!({}, deps)).match(/[a-z0-9.-]+\.(?:com|fr|io|ai|net|org)\b/gi) ?? [];
+    expect(domains.filter((d) => !/(^|\.)example\.com$/i.test(d))).toEqual([]);
   });
 });

@@ -10,6 +10,7 @@ import { hubspotCrmSource } from "./sources/hubspot-crm.js";
 import { pipedriveSource } from "./sources/pipedrive.js";
 import { mongodbSource } from "./sources/mongodb.js";
 import { csvSource } from "./sources/csv.js";
+import { examplePlatform, exampleSource } from "../data/example.js";
 import { isExampleProvider } from "../../shared/integrations.js";
 
 // Implementations of the integrations declared in shared/integrations.ts (same identifier).
@@ -20,7 +21,9 @@ export const PLATFORM_CONNECTORS: PlatformConnector[] = [
   hubspotPlatform,
   sesPlatform,
   resendPlatform,
+  examplePlatform,
 ];
+export const SOURCE_CONNECTORS: SourceConnector[] = [stripeSource, posthogSource, hubspotCrmSource, pipedriveSource, mongodbSource, csvSource, exampleSource];
 
 // Workspace that calls the connector (Ctx): its steps go to PostHog with the organization and the workspace.
 type Caller = {

@@ -11,6 +11,7 @@ import { registerPublicRoutes } from "./http/public-routes.js";
 import { registerAccountRoutes } from "./accounts/routes.js";
 import { registerConnectionRoutes } from "./connections/routes.js";
 import { registerNewsletterRoutes } from "./newsletters/routes.js";
+import { registerExampleDataRoutes } from "./data/routes.js";
 import { registerAudienceRoutes } from "./audience/routes.js";
 import { registerBrandRoutes } from "./brand/routes.js";
 import { registerSendingPublicRoutes, registerSendingRoutes } from "./sending/routes.js";
@@ -63,6 +64,7 @@ export function buildApp(s: Services, opts: { logger?: boolean; interfaceDir?: s
   registerAccountRoutes(app, s, route);
   registerConnectionRoutes(route);
   registerNewsletterRoutes(route);
+  registerExampleDataRoutes(route);
   registerAudienceRoutes(route);
   registerBrandRoutes(route);
   registerSendingRoutes(route);
