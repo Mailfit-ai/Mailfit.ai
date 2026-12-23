@@ -2,6 +2,7 @@ import * as React from "react";
 import { Dialog as D } from "radix-ui";
 import {
   BarChart3,
+  Brain,
   Building2,
   Check,
   ChevronsUpDown,
@@ -174,6 +175,7 @@ function Sidebar() {
         <NavItem to={PATHS.stats} icon={<BarChart3 />} label={N.stats} active={path.startsWith(PATHS.stats)} />
         <NavItem to={PATHS.contacts} icon={<Users />} label={N.contacts} active={path.startsWith(PATHS.contacts)} />
         <NavItem to={PATHS.brand} icon={<Palette />} label={N.brand} active={path.startsWith(PATHS.brand)} />
+        <NavItem to={PATHS.memory} icon={<Brain />} label={N.memory} active={path.startsWith(PATHS.memory)} />
         <NavItem to={PATHS.settingsHome} icon={<Settings />} label={N.settings} active={path.startsWith(PATHS.settingsHome)} />
       </nav>
       <div className="mt-auto grid gap-3 p-3">

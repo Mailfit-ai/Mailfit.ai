@@ -10,6 +10,7 @@ export * from "./schema/newsletters.js";
 export * from "./schema/sends.js";
 export * from "./schema/ai.js";
 export * from "./schema/contacts.js";
+export * from "./schema/intelligence.js";
 export * from "./schema/newsletter-options.js";
 export * from "./schema/connections.js";
 export * from "./schema/accounts.js";

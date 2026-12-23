@@ -6,11 +6,13 @@ import { api } from "./lib/api";
 import { AppShell } from "./components/app-shell";
 import { ForgotScreen, InvitationScreen, LoginScreen, ResetScreen, SignupScreen } from "./screens/auth";
 import { OnboardingScreen } from "./screens/onboarding";
+import { ArrivalScreen } from "./screens/arrival";
 import { NewslettersScreen } from "./screens/newsletters";
 import { EditorScreen } from "./screens/editor";
 import { StatsScreen } from "./screens/stats";
 import { ContactsScreen } from "./screens/contacts";
 import { BrandScreen } from "./screens/brand";
+import { MemoryScreen } from "./screens/memory";
 import { SettingsScreen } from "./screens/settings";
 import { ErrorBoundary, FullPageLoader, NotFoundScreen } from "./screens/system";
 
@@ -52,6 +54,7 @@ function Router() {
   if (!account.organization) return <Redirect to={`${PATHS.signup}?etape=organisation`} />;
 
   if (path === PATHS.onboarding) return <OnboardingScreen />;
+  if (path === PATHS.arrival) return <ArrivalScreen />;
   return (
     <AppShell>
       <AppRoutes path={path} />
@@ -69,6 +72,7 @@ function AppRoutes({ path }: { path: string }) {
   if (st) return <StatsScreen id={st.id} />;
   if (path === PATHS.contacts) return <ContactsScreen />;
   if (path === PATHS.brand) return <BrandScreen />;
+  if (path === PATHS.memory) return <MemoryScreen />;
   // /app/reglages alone: the column of sections (a phone), the first section beside it (a computer).
   if (path === PATHS.settingsHome || path === `${PATHS.settingsHome}/`) return <SettingsScreen tab={null} />;
   const settings = match(`${PATHS.settingsHome}/:tab`, path);
