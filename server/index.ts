@@ -3,6 +3,8 @@ import { currentEdition, editionAllows, readStripeEnv } from "./env.js";
 import { openServices } from "./services.js";
 import { buildApp } from "./app.js";
 import { pauseInterruptedSends, startScheduler } from "./sending/service.js";
+// Automatic sync of integrations.
+import { startConnectionSync } from "./connections/sync.js";
 
 const services = await openServices({
 });
@@ -15,6 +17,8 @@ const interfaceDir = runtime.production && editionAllows("servesInterface") ? IN
 const app = buildApp({ ...services, billing }, { logger: true, interfaceDir });
 // Scheduled sends: started at the set time.
 startScheduler(services);
+// Integrations checked regularly (revoked key seen without waiting for the client).
+startConnectionSync(services);
 if (ai.mode === "none") console.warn("AI: none set up yet. Choose one in Settings > AI and enrichment, or set AI_MODE (docs/ai-providers.md).");
 // Listens on 127.0.0.1 by default (HOST: 0.0.0.0 in a container, behind its proxy).
 // API_PORT: second local instance (QA, screenshots) next to the development servers.
