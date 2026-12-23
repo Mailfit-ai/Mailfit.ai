@@ -2,6 +2,7 @@ import * as React from "react";
 import { ArrowLeft, Ban, Briefcase, Building2, CreditCard, KeyRound, LogOut, Plug, Send, Sparkles, Tags, User, Users } from "lucide-react";
 import { Button } from "../components/ui";
 import { useSignOut } from "../components/app-shell";
+import { SendingTab } from "./sending-settings";
 import { ExclusionsTab } from "./settings-exclusions";
 // API and MCP: the API keys and the MCP server.
 // Unsubscribe categories.
@@ -24,6 +25,7 @@ const SECTIONS: { id: SectionId; icon: React.ReactNode; Content: () => React.Rea
   [
   ],
   [
+    { id: "sending", icon: <Send />, Content: SendingTab },
     { id: "exclusions", icon: <Ban />, Content: ExclusionsTab },
   ],
 ];
