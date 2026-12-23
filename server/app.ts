@@ -16,6 +16,7 @@ import { registerBrandRoutes } from "./brand/routes.js";
 import { registerSendingPublicRoutes, registerSendingRoutes } from "./sending/routes.js";
 import { registerStatsRoutes } from "./stats/routes.js";
 import { registerExclusionRoutes } from "./exclusions/routes.js";
+import { registerSubscriberRoutes } from "./subscribers/routes.js";
 import { registerIntelligenceRoutes } from "./intelligence/routes.js";
 
 // The application: hooks, then the routes of each domain, in a fixed order (the route list and the isolation test
@@ -69,6 +70,7 @@ export function buildApp(s: Services, opts: { logger?: boolean; interfaceDir?: s
   registerSendingPublicRoutes(app, s);
   registerStatsRoutes(route);
   registerExclusionRoutes(route);
+  registerSubscriberRoutes(route);
   registerIntelligenceRoutes(route);
 
   return app;
