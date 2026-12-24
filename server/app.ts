@@ -19,6 +19,7 @@ import { registerStatsRoutes } from "./stats/routes.js";
 import { registerExclusionRoutes } from "./exclusions/routes.js";
 import { registerSubscriberRoutes } from "./subscribers/routes.js";
 import { registerIntelligenceRoutes } from "./intelligence/routes.js";
+import { registerVersionRoutes } from "./versions/routes.js";
 
 // The application: hooks, then the routes of each domain, in a fixed order (the route list and the isolation test
 // read it). Each domain registers its own routes with the `route` helper (verified context, server/http/context.ts).
@@ -75,6 +76,8 @@ export function buildApp(s: Services, opts: { logger?: boolean; interfaceDir?: s
   registerExclusionRoutes(route);
   registerSubscriberRoutes(route);
   registerIntelligenceRoutes(route);
+  // Versions per axis, single version, per-person send time, journey of each email.
+  registerVersionRoutes(route);
 
   return app;
 }
