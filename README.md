@@ -4,6 +4,10 @@ Mailfit is a layer on top of your newsletter tool. It reads your contacts and th
 product usage, CRM), sorts the contacts into groups of readers, and has an AI write one version of the newsletter for
 each group. Sending still goes through your own tool, or directly through Amazon SES or Resend.
 
+![Contacts screen of the sample workspace, dark theme](docs/images/contacts-graph.png)
+
+*The Contacts screen of the sample workspace: a fictional company and its `@example.com` contacts.*
+
 ## Quick start
 
 Requirements:
