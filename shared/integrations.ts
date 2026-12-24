@@ -494,6 +494,39 @@ export const PLATFORMS: PlatformSpec[] = [
     },
   },
   {
+    id: "loops",
+    kind: "platform",
+    // Loops stays "bientôt" (soon): no connector is possible today (loops.so/docs, openapi.json 1.29.0, read on
+    // 22/12/2026). The API creates a campaign draft but does not send it ("The API doesn't have an endpoint to send
+    // or publish a campaign", guides/first-campaign-api); no route lists contacts (audience cannot be read);
+    // the content is LMX, without raw HTML; transactional sending is forbidden for a newsletter and ignores
+    // unsubscribes. Only realistic mode later: "manual" (targeted draft, the client clicks Send).
+    availability: "soon",
+    links: { docs: "https://loops.so/docs/api-reference" },
+    fields: [{ key: "apiKey", type: "secret", required: true }],
+    capabilities: {
+      readAudience: "no",
+      readUnsubscribed: false,
+      pastCampaigns: "no",
+      send: "manual",
+      sendTest: false,
+      stats: [],
+      delivery: {
+        audience: "provider",
+        unsubscribe: "providerTag",
+        bounces: "provider",
+        senders: "none",
+        replyTo: "separate",
+        mergeTags: "ours",
+        images: "ours",
+        tracking: "stats",
+        scheduling: "ours",
+        rateLimit: { source: "provider" },
+        webhook: "none",
+      },
+    },
+  },
+  {
     id: "example",
     kind: "platform",
     example: true,

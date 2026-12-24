@@ -85,3 +85,11 @@ export const SOURCE_LIMITS = {
     separators: [",", ";", "\t", "|"],
   },
 } as const;
+
+export const INTEREST = {
+  // Volumes offered (emails sent per month), optional question.
+  volumes: ["lt10k", "10k-100k", "100k-1m", "gt1m"],
+  posthogHost: "https://eu.i.posthog.com",
+  posthogEvent: "integration_interest",
+  timeoutMs: 5000,
+} as const;

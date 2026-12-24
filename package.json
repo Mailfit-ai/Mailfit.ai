@@ -16,6 +16,7 @@
     "test": "vitest run",
     "e2e": "tsx scripts/e2e.ts",
     "plan": "tsx scripts/plan.ts",
+    "interest": "tsx scripts/interest.ts",
     "detect": "tsx scripts/detect.ts",
     "record": "AI_RECORD=1 tsx scripts/e2e.ts",
     "deadcode": "knip"

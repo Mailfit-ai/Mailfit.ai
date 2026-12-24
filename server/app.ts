@@ -63,6 +63,7 @@ export function buildApp(s: Services, opts: { logger?: boolean; interfaceDir?: s
   // Account and organization, team and clients, preferences, plan, export, newsletter list, email log.
   registerAccountRoutes(app, s, route);
   registerConnectionRoutes(route);
+  registerInterestRoutes(route);
   registerNewsletterRoutes(route);
   registerExampleDataRoutes(route);
   registerAudienceRoutes(route);
