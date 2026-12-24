@@ -20,6 +20,7 @@ import { registerExclusionRoutes } from "./exclusions/routes.js";
 import { registerSubscriberRoutes } from "./subscribers/routes.js";
 import { registerIntelligenceRoutes } from "./intelligence/routes.js";
 import { registerVersionRoutes } from "./versions/routes.js";
+import { registerBillingRoutes } from "./billing/routes.js";
 import { registerGraphRoutes } from "./graph/routes.js";
 
 // The application: hooks, then the routes of each domain, in a fixed order (the route list and the isolation test
@@ -79,6 +80,7 @@ export function buildApp(s: Services, opts: { logger?: boolean; interfaceDir?: s
   registerIntelligenceRoutes(route);
   // Versions per axis, single version, per-person send time, journey of each email.
   registerVersionRoutes(route);
+  registerBillingRoutes(app, s, route);
   registerGraphRoutes(route);
 
   return app;

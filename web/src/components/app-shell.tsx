@@ -21,6 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { BillingBanner } from "../screens/billing";
 import {
   Button,
   Dialog,
@@ -84,6 +85,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </D.Portal>
       </D.Root>
       <main className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-background">
+        {/* Failed payment, quota close to the limit */}
+        <BillingBanner />
         {children}
       </main>
     </div>

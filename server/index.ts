@@ -5,6 +5,8 @@ import { buildApp } from "./app.js";
 import { pauseInterruptedSends, startScheduler } from "./sending/service.js";
 // Automatic sync of integrations.
 import { startConnectionSync } from "./connections/sync.js";
+// Stripe subscriptions.
+import { createBillingRuntime } from "./billing/service.js";
 // Snapshots of the contacts graph (on each sync, and every week).
 import { startGraphScheduler } from "./graph/service.js";
 
@@ -14,6 +16,17 @@ const { db, runtime, ai, mail, enrich } = services;
 
 pauseInterruptedSends(db);
 
+// Payment open only with a readable Stripe secret key (never shown). Local edition: never read.
+const stripeEnv = editionAllows("billing") ? readStripeEnv() : null;
+if (stripeEnv?.refused) console.warn(`Payment closed: ${stripeEnv.refused}.`);
+const billing = stripeEnv ? createBillingRuntime(stripeEnv, globalThis.fetch) : null;
+console.log(
+  billing
+    ? `Payment: Stripe in ${billing.mode} mode${billing.webhookSecret ? "" : " (STRIPE_WEBHOOK_SECRET empty: webhooks refused)"}`
+    : editionAllows("billing")
+      ? "Payment: closed (no Stripe key)"
+      : "Payment: none (self edition)",
+);
 // Self edition on a server: the same process serves the built interface (dist/), next to /api, /v1 and /mcp.
 const interfaceDir = runtime.production && editionAllows("servesInterface") ? INTERFACE_FILES.distDir : undefined;
 const app = buildApp({ ...services, billing }, { logger: true, interfaceDir });

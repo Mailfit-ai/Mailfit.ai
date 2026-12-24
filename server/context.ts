@@ -9,6 +9,7 @@ import type { OrgType, Role } from "../shared/config.js";
 import type { LocaleCode } from "../shared/locales.js";
 import type { Runtime } from "./env.js";
 import type { ProductMail } from "./mail/product.js";
+import type { BillingRuntime } from "./billing/service.js";
 
 // What exists once for the whole server.
 export interface Services {
@@ -22,6 +23,8 @@ export interface Services {
   outboxDir?: string;
   // Product emails (verification, invitations, send alerts). Absent: nothing is sent.
   mail?: ProductMail;
+  // Stripe payment (null or absent: payment closed, no call).
+  billing?: BillingRuntime | null;
 }
 
 export interface WorkspaceInfo {

@@ -31,6 +31,7 @@ const SECTIONS: { id: SectionId; icon: React.ReactNode; Content: () => React.Rea
     { id: "organization", icon: <Building2 />, Content: OrganizationSection },
     { id: "team", icon: <Users />, Content: TeamTab },
     { id: "clients", icon: <Briefcase />, Content: ClientsTab },
+    { id: "billing", icon: <CreditCard />, Content: BillingSection },
   ],
   [
     { id: "integrations", icon: <Plug />, Content: IntegrationsTab },

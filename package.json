@@ -19,6 +19,9 @@
     "interest": "tsx scripts/interest.ts",
     "detect": "tsx scripts/detect.ts",
     "record": "AI_RECORD=1 tsx scripts/e2e.ts",
+    "stripe:sync": "tsx scripts/stripe-sync.ts",
+    "stripe:relay": "tsx scripts/stripe-relay.ts",
+    "e2e:stripe": "tsx scripts/e2e-stripe.ts",
     "deadcode": "knip"
   },
   "dependencies": {
