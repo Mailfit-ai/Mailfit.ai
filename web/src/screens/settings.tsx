@@ -4,7 +4,10 @@ import { Button } from "../components/ui";
 import { useSignOut } from "../components/app-shell";
 import { IntegrationsTab } from "./integrations-settings";
 import { SendingTab } from "./sending-settings";
+import { BillingSection, OrganizationSection, ProfileSection } from "./settings-account";
+import { ClientsTab } from "./settings-clients";
 import { ExclusionsTab } from "./settings-exclusions";
+import { TeamTab } from "./settings-team";
 // API and MCP: the API keys and the MCP server.
 // Unsubscribe categories.
 // Local edition: the installation's own AI and enrichment key.
@@ -24,6 +27,10 @@ type SectionId = keyof typeof S.tabs;
 
 const SECTIONS: { id: SectionId; icon: React.ReactNode; Content: () => React.ReactNode }[][] = [
   [
+    { id: "profile", icon: <User />, Content: ProfileSection },
+    { id: "organization", icon: <Building2 />, Content: OrganizationSection },
+    { id: "team", icon: <Users />, Content: TeamTab },
+    { id: "clients", icon: <Briefcase />, Content: ClientsTab },
   ],
   [
     { id: "integrations", icon: <Plug />, Content: IntegrationsTab },
