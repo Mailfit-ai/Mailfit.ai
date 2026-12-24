@@ -5,6 +5,8 @@ import { buildApp } from "./app.js";
 import { pauseInterruptedSends, startScheduler } from "./sending/service.js";
 // Automatic sync of integrations.
 import { startConnectionSync } from "./connections/sync.js";
+// Snapshots of the contacts graph (on each sync, and every week).
+import { startGraphScheduler } from "./graph/service.js";
 
 const services = await openServices({
 });
@@ -19,6 +21,8 @@ const app = buildApp({ ...services, billing }, { logger: true, interfaceDir });
 startScheduler(services);
 // Integrations checked regularly (revoked key seen without waiting for the client).
 startConnectionSync(services);
+// Contacts graph.
+startGraphScheduler(services);
 if (ai.mode === "none") console.warn("AI: none set up yet. Choose one in Settings > AI and enrichment, or set AI_MODE (docs/ai-providers.md).");
 // Listens on 127.0.0.1 by default (HOST: 0.0.0.0 in a container, behind its proxy).
 // API_PORT: second local instance (QA, screenshots) next to the development servers.

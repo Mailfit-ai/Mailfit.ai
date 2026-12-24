@@ -15,3 +15,4 @@ export * from "./schema/newsletter-options.js";
 export * from "./schema/connections.js";
 export * from "./schema/interest.js";
 export * from "./schema/accounts.js";
+export * from "./schema/graph.js";
