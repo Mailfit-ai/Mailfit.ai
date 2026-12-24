@@ -11,6 +11,7 @@ import { NewslettersScreen } from "./screens/newsletters";
 import { EditorScreen } from "./screens/editor";
 import { StatsScreen } from "./screens/stats";
 import { ContactsScreen } from "./screens/contacts";
+import { ContactDetailScreen } from "./screens/contact-detail";
 import { BrandScreen } from "./screens/brand";
 import { MemoryScreen } from "./screens/memory";
 import { SettingsScreen } from "./screens/settings";
@@ -71,6 +72,8 @@ function AppRoutes({ path }: { path: string }) {
   const st = match(`${PATHS.stats}/:id`, path);
   if (st) return <StatsScreen id={st.id} />;
   if (path === PATHS.contacts) return <ContactsScreen />;
+  // A contact's detail page.
+  if (path === PATHS.contactDetail) return <ContactDetailScreen />;
   if (path === PATHS.brand) return <BrandScreen />;
   if (path === PATHS.memory) return <MemoryScreen />;
   // /app/reglages alone: the column of sections (a phone), the first section beside it (a computer).
