@@ -10,6 +10,7 @@ import { registerPublicRoutes } from "./http/public-routes.js";
 // One routes file per domain (server/<domain>/routes.ts).
 import { registerAccountRoutes } from "./accounts/routes.js";
 import { registerConnectionRoutes } from "./connections/routes.js";
+import { registerMediaRoutes } from "./media/routes.js";
 import { registerNewsletterRoutes } from "./newsletters/routes.js";
 import { registerExampleDataRoutes } from "./data/routes.js";
 import { registerAudienceRoutes } from "./audience/routes.js";
@@ -67,6 +68,7 @@ export function buildApp(s: Services, opts: { logger?: boolean; interfaceDir?: s
   registerAccountRoutes(app, s, route);
   registerConnectionRoutes(route);
   registerInterestRoutes(route);
+  registerMediaRoutes(route);
   registerNewsletterRoutes(route);
   registerExampleDataRoutes(route);
   registerAudienceRoutes(route);

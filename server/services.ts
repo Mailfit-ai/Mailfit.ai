@@ -5,6 +5,8 @@ import { SettingsAiProvider } from "./ai/settings.js";
 import { openDb, type Db } from "./db/index.js";
 import { resolveProvider } from "./ai/provider.js";
 import { createAuth, migrateAuth } from "./auth/auth.js";
+// Images stored on disk in development (MEDIA_DIR for a throwaway database).
+import { localStorage as mediaStorage } from "./media/storage.js";
 import { createMailer, journalFileFor } from "./mail/mailer.js";
 import { ProductMail } from "./mail/product.js";
 import type { Services } from "./context.js";
@@ -44,6 +46,7 @@ export async function openServices(opts: { onDb?: (db: Db, runtime: Runtime) => 
     masterKey: env.masterKey,
     ai,
     runtime,
+    media: mediaStorage(process.env.MEDIA_DIR || path.join(PATHS.dataDir, "media")),
     mail,
     deps: {
       fetch: globalThis.fetch,

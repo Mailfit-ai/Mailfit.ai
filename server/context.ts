@@ -8,6 +8,7 @@ import type { ConnectorDeps } from "./connectors/types.js";
 import type { OrgType, Role } from "../shared/config.js";
 import type { LocaleCode } from "../shared/locales.js";
 import type { Runtime } from "./env.js";
+import type { MediaStorage } from "./media/storage.js";
 import type { ProductMail } from "./mail/product.js";
 import type { BillingRuntime } from "./billing/service.js";
 
@@ -21,6 +22,8 @@ export interface Services {
   // Settings read from the environment (addresses, proxies, production): server/env.ts.
   runtime: Runtime;
   outboxDir?: string;
+  // Image storage (server/media/storage.ts; in memory if absent).
+  media?: MediaStorage;
   // Product emails (verification, invitations, send alerts). Absent: nothing is sent.
   mail?: ProductMail;
   // Stripe payment (null or absent: payment closed, no call).
