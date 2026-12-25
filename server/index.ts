@@ -9,6 +9,8 @@ import { startConnectionSync } from "./connections/sync.js";
 import { createBillingRuntime } from "./billing/service.js";
 // Snapshots of the contacts graph (on each sync, and every week).
 import { startGraphScheduler } from "./graph/service.js";
+// API and MCP: outgoing webhooks.
+import { startApiWebhooks } from "./api/webhooks.js";
 
 const services = await openServices({
 });
@@ -36,6 +38,8 @@ startScheduler(services);
 startConnectionSync(services);
 // Contacts graph.
 startGraphScheduler(services);
+// API and MCP: events collected and delivered to the clients' webhooks.
+startApiWebhooks(services);
 if (ai.mode === "none") console.warn("AI: none set up yet. Choose one in Settings > AI and enrichment, or set AI_MODE (docs/ai-providers.md).");
 // Listens on 127.0.0.1 by default (HOST: 0.0.0.0 in a container, behind its proxy).
 // API_PORT: second local instance (QA, screenshots) next to the development servers.

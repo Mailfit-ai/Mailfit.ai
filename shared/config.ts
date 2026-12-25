@@ -16,4 +16,5 @@ export * from "./config/versions.js";
 export * from "./config/integrations.js";
 export * from "./config/images.js";
 export * from "./config/graph.js";
+export * from "./config/api.js";
 export * from "./config/deploy.js";

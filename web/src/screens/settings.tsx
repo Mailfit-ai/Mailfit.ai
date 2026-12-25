@@ -9,6 +9,7 @@ import { ClientsTab } from "./settings-clients";
 import { ExclusionsTab } from "./settings-exclusions";
 import { TeamTab } from "./settings-team";
 // API and MCP: the API keys and the MCP server.
+import { ApiTab } from "./api-settings";
 // Unsubscribe categories.
 // Local edition: the installation's own AI and enrichment key.
 import { useEditionAllows } from "../lib/edition";
@@ -37,6 +38,7 @@ const SECTIONS: { id: SectionId; icon: React.ReactNode; Content: () => React.Rea
     { id: "integrations", icon: <Plug />, Content: IntegrationsTab },
     { id: "sending", icon: <Send />, Content: SendingTab },
     { id: "exclusions", icon: <Ban />, Content: ExclusionsTab },
+    { id: "api", icon: <KeyRound />, Content: ApiTab },
   ],
 ];
 

@@ -18,3 +18,4 @@ export * from "./schema/interest.js";
 export * from "./schema/accounts.js";
 export * from "./schema/billing.js";
 export * from "./schema/graph.js";
+export * from "./schema/api.js";
