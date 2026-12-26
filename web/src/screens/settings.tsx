@@ -11,6 +11,7 @@ import { TeamTab } from "./settings-team";
 // API and MCP: the API keys and the MCP server.
 import { ApiTab } from "./api-settings";
 // Unsubscribe categories.
+import { CategoriesTab } from "./categories-settings";
 // Local edition: the installation's own AI and enrichment key.
 import { useEditionAllows } from "../lib/edition";
 import { Link, navigate, PATHS, useLocation } from "../lib/router";
@@ -37,6 +38,7 @@ const SECTIONS: { id: SectionId; icon: React.ReactNode; Content: () => React.Rea
   [
     { id: "integrations", icon: <Plug />, Content: IntegrationsTab },
     { id: "sending", icon: <Send />, Content: SendingTab },
+    { id: "categories", icon: <Tags />, Content: CategoriesTab },
     { id: "exclusions", icon: <Ban />, Content: ExclusionsTab },
     { id: "api", icon: <KeyRound />, Content: ApiTab },
   ],

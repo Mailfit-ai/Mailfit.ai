@@ -98,6 +98,17 @@ export const UNSUBSCRIBE = {
   ratePerMinute: 30,
 } as const;
 
+// Unsubscribe categories (direct send): created by the client, none forced. As long as a workspace has
+// none, unsubscribe stays total. The examples offered on the empty screen are never created automatically:
+// their texts are in the interface (t.categories.examples), in this order.
+export const CATEGORIES = {
+  maxPerWorkspace: 12,
+  nameChars: 60,
+  descriptionChars: 200,
+  examples: ["promotions", "product", "practical"],
+  idPrefix: "cat",
+} as const;
+
 // Unsubscribe page: "Personnalisé avec Mailfit" notice at the very bottom, controlled by the same setting as the
 // email notice (PRODUCT_BADGE: forced on the free plan, removable on paid plans). Same text as the
 // email notice: one source, PRODUCT_BADGE.labels (languages sorted when server/i18n.ts loads).
