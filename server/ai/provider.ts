@@ -264,6 +264,210 @@ export class AnthropicProvider implements AiProvider {
   }
 }
 
+// ---------- (a bis) OpenRouter: same Claude models, through the OpenAI-compatible API ----------
+// openrouter.ai/docs: POST chat/completions, structured output through response_format (json_schema), tools in
+// "function" format, images as data URLs. Provider preferences (data): AI.openrouter.provider.
+
+// OpenRouter API error (HTTP status, message returned by OpenRouter; never the key).
+export class OpenRouterError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+const OPENROUTER_RETRY_STATUS = [408, 429, 502, 503];
+
+// Refusal, truncated answer, error during generation: same errors as the Anthropic mode.
+function openRouterChoice(data: any): any {
+  const choice = data?.choices?.[0];
+  if (!choice?.message) throw new AiOutputError("Réponse illisible");
+  if (choice.finish_reason === "content_filter" || choice.native_finish_reason === "refusal" || choice.message.refusal)
+    throw new AiOutputError("Le modèle a refusé la demande");
+  if (choice.finish_reason === "length" || choice.native_finish_reason === "max_tokens") throw new AiOutputError("Réponse tronquée");
+  if (choice.finish_reason === "error" || choice.error)
+    throw new OpenRouterError(
+      Number(choice.error?.code) || 502,
+      `OpenRouter : ${String(choice.error?.message ?? "erreur du fournisseur").slice(0, TRUNCATE.shortErrorChars)}`,
+    );
+  return choice;
+}
+
+export class OpenRouterProvider implements AiProvider {
+  mode: AiMode = "openrouter";
+  constructor(
+    private apiKey: string,
+    private fetcher: typeof fetch = fetch,
+    private sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),
+  ) {}
+
+  private async call(body: Record<string, unknown>, task: string, round?: number): Promise<any> {
+    const t0 = performance.now();
+    const input = body.messages;
+    const report = (extra: { output?: unknown; error?: unknown; httpStatus?: number | null; data?: any }) => {
+      const u = extra.data?.usage;
+      reportGeneration({
+        task,
+        mode: this.mode,
+        model: String(extra.data?.model ?? body.model),
+        input,
+        output: extra.output,
+        ...(u
+          ? {
+              inputTokens: Number(u.prompt_tokens ?? 0),
+              outputTokens: Number(u.completion_tokens ?? 0),
+              cacheReadTokens: Number(u.prompt_tokens_details?.cached_tokens ?? 0),
+            }
+          : {}),
+        costUsd: typeof u?.cost === "number" ? u.cost : null,
+        latencyMs: performance.now() - t0,
+        stopReason: extra.data?.choices?.[0]?.finish_reason ?? null,
+        httpStatus: extra.httpStatus ?? null,
+        error: extra.error,
+        tools: body.tools,
+        round,
+      });
+    };
+    try {
+      const data = await this.callOnce(body);
+      report({ data, output: data?.choices?.map((c: any) => c?.message) ?? [], httpStatus: 200 });
+      return data;
+    } catch (e) {
+      report({ error: e, httpStatus: (e as OpenRouterError).status || null });
+      throw e;
+    }
+  }
+
+  private async callOnce(body: Record<string, unknown>): Promise<any> {
+    const cfg = AI.openrouter;
+    for (let attempt = 0; ; attempt++) {
+      const retry = attempt < cfg.retries;
+      let res: Response;
+      try {
+        res = await this.fetcher(cfg.url, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${this.apiKey}`,
+            "Content-Type": "application/json",
+            "HTTP-Referer": cfg.referer,
+            "X-OpenRouter-Title": cfg.title,
+          },
+          body: JSON.stringify({ ...body, max_tokens: AI.maxTokens, provider: cfg.provider }),
+          signal: AbortSignal.timeout(cfg.timeoutMs),
+        });
+      } catch (e) {
+        const timeout = (e as Error).name === "TimeoutError";
+        if (retry && !timeout) {
+          await this.sleep(cfg.retryDelayMs * (attempt + 1));
+          continue;
+        }
+        throw new OpenRouterError(0, timeout ? "OpenRouter : délai dépassé" : "OpenRouter injoignable");
+      }
+      const text = await res.text();
+      let data: any = null;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = null;
+      }
+      if (!res.ok || (data?.error && !data?.choices)) {
+        const status = res.ok ? Number(data?.error?.code) || 502 : res.status;
+        if (retry && OPENROUTER_RETRY_STATUS.includes(status)) {
+          await this.sleep(cfg.retryDelayMs * (attempt + 1));
+          continue;
+        }
+        throw new OpenRouterError(status, `OpenRouter ${status} : ${String(data?.error?.message ?? "réponse illisible").slice(0, TRUNCATE.shortErrorChars)}`);
+      }
+      if (!data) throw new AiOutputError("Réponse illisible");
+      return data;
+    }
+  }
+
+  async generate<T>(req: AiRequest<T>): Promise<T> {
+    const content = req.images?.length
+      ? [{ type: "text", text: req.user }, ...req.images.map((i) => ({ type: "image_url", image_url: { url: `data:${i.mime};base64,${i.base64}` } }))]
+      : req.user;
+    const data = await this.call(
+      {
+        model: req.fast ? AI.openrouter.models.fast : AI.openrouter.models.default,
+        messages: [
+          { role: "system", content: req.system },
+          { role: "user", content },
+        ],
+        reasoning: { effort: req.fast ? AI.effort.fast : AI.effort.default },
+        response_format: {
+          type: "json_schema",
+          // Same schema as the Anthropic mode (subset accepted by Claude's structured outputs).
+          json_schema: { name: req.task.replace(/[^a-zA-Z0-9_-]/g, "_"), strict: true, schema: betaZodOutputFormat(req.schema).schema },
+        },
+      },
+      req.task,
+    );
+    const text = textOf(openRouterChoice(data).message.content);
+    let raw: unknown;
+    try {
+      raw = JSON.parse(text);
+    } catch {
+      try {
+        raw = extractJson(text);
+      } catch {
+        throw new AiOutputError("Réponse illisible");
+      }
+    }
+    const parsed = req.schema.safeParse(raw);
+    if (!parsed.success)
+      throw new AiOutputError(
+        `Réponse non conforme : ${parsed.error.issues
+          .slice(0, 3)
+          .map((i) => `${i.path.join(".")} ${i.message}`)
+          .join(" ; ")}`,
+      );
+    return parsed.data;
+  }
+
+  // Same loop as the Anthropic mode: each action is validated then run, its result (or its error)
+  // goes back to the model. The assistant's message is sent back as is (thinking included, required by the docs).
+  async chat(req: ChatRequest): Promise<ChatResult> {
+    const tools = req.tools.map((t) => ({ type: "function", function: { name: t.name, description: t.description, parameters: z.toJSONSchema(t.schema) } }));
+    const messages: any[] = [{ role: "system", content: req.system }, ...req.messages.map((m) => ({ role: m.role, content: m.text }))];
+    const actions: ChatResult["actions"] = [];
+    const texts: string[] = [];
+    for (let round = 0; round < AI.maxToolRounds; round++) {
+      const data = await this.call(
+        {
+          model: AI.openrouter.models.default,
+          messages,
+          tools,
+          tool_choice: "auto",
+          reasoning: { effort: AI.effort.default },
+        },
+        "chat",
+        round,
+      );
+      const choice = openRouterChoice(data);
+      const message = choice.message;
+      const text = textOf(message.content).trim();
+      if (text) texts.push(text);
+      messages.push(message);
+      const calls: any[] = message.tool_calls ?? [];
+      for (const call of calls) {
+        const name = String(call.function?.name ?? "");
+        const input = parseArguments(call.function?.arguments);
+        const outcome = await runAction(req, name, input);
+        actions.push({ tool: name, input, outcome });
+        // No error flag in this format: the error is stated in the content.
+        messages.push({ role: "tool", tool_call_id: call.id, content: outcome.ok ? outcome.result : `Error: ${outcome.error}` });
+      }
+      if (choice.finish_reason !== "tool_calls" || calls.length === 0) break;
+    }
+    return { reply: texts.join("\n\n"), actions };
+  }
+}
+
+// ---------- (b) `claude -p` locally (development only) ----------
+
 export function extractJson(text: string): unknown {
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
   const body = fenced ? fenced[1] : text;
@@ -499,7 +703,9 @@ export function resolveProvider(env: {
   let p: AiProvider;
   if (mode === "demo") p = new DemoProvider();
   else if (mode === "claude-cli") p = new ClaudeCliProvider();
+  else if (mode === "openrouter") p = new OpenRouterProvider(openrouterKey);
   else if (env.anthropicApiKey) p = new AnthropicProvider(env.anthropicApiKey);
+  else if (openrouterKey) p = new OpenRouterProvider(openrouterKey);
   // Self edition on a server: never recorded answers presented as a real AI.
   else if (env.production && env.anyAi) p = new NoAiProvider();
   else p = new DemoProvider();

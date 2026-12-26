@@ -18,6 +18,33 @@ export const AI = {
   // Modes that call a real model through an API: native tool loop (the model fixes a refused action)
   // and reading of attached images.
   apiModes: ["anthropic", "openrouter", "openai-compatible"],
+  // OpenRouter mode: same Claude models, through OpenRouter's OpenAI-compatible API (openrouter.ai/docs).
+  // Ids checked in https://openrouter.ai/api/v1/models on 2026-12-22.
+  openrouter: {
+    url: "https://openrouter.ai/api/v1/chat/completions",
+    // Settings > AI (self edition): OpenRouter with the model the user picks, through the OpenAI-compatible provider
+    // (JSON schema, then plain JSON, then the prompt). Same privacy preferences as below, without require_parameters:
+    // the provider then falls back on its own when a model does not take a parameter.
+    baseUrl: "https://openrouter.ai/api/v1",
+    modelsPage: "https://openrouter.ai/models",
+    settingsProvider: { data_collection: "deny", zdr: true },
+    models: {
+      default: "anthropic/claude-opus-5.5",
+      fast: "anthropic/claude-haiku-5.5",
+    },
+    timeoutMs: 300_000,
+    // New attempts on 408, 429, 502, 503 or a network failure (like the Anthropic SDK), with a growing wait.
+    retries: 2,
+    retryDelayMs: 1_000,
+    // Optional headers: they identify the app at OpenRouter.
+    referer: "https://mailfit.ai",
+    title: "Mailfit",
+    // Provider preferences (openrouter.ai/docs/features/provider-routing). Requests carry
+    // contact data: only providers that neither keep nor reuse the data
+    // (data_collection "deny") and zero-retention endpoints (zdr). require_parameters: only
+    // providers that accept every parameter (structured output, tools).
+    provider: { data_collection: "deny", zdr: true, require_parameters: true },
+  },
   // Local development provider: `claude -p`.
   cli: {
     command: "claude",
