@@ -13,6 +13,8 @@
     "start": "tsx server/index.ts",
     "build": "vite build --config web/vite.config.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
+    "check-i18n": "tsx scripts/check-i18n.ts",
+    "i18n:missing": "tsx scripts/check-i18n.ts --missing",
     "test": "vitest run",
     "e2e": "tsx scripts/e2e.ts",
     "plan": "tsx scripts/plan.ts",

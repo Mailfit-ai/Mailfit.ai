@@ -1,0 +1,2461 @@
+{
+  "brand-profile": {
+    "example": {
+      "brandName": "Société Exemple",
+      "colors": {
+        "accent": "#0f766e",
+        "background": "#f3f6f6",
+        "card": "#ffffff",
+        "footer": "#f3f6f6",
+        "text": "#334443",
+        "textMuted": "#6b7b7a",
+        "heading": "#0b1f1e",
+        "border": "#dfe7e7",
+        "calloutBg": "#f3f6f6"
+      },
+      "fontFamily": "Helvetica,Arial,sans-serif",
+      "structure": {
+        "header": "Brand name at the top, followed by a short headline that announces the topic of the email.",
+        "card": "White card centered on a very light gray background, holding the message and the key points.",
+        "button": "A single solid green button with a short action label (See the new features, Sign me up).",
+        "footer": "Company name and mailing address, followed by an unsubscribe link."
+      },
+      "tone": "Direct, warm and professional tone, always addressing the reader politely. Sentences are short and focused on the concrete benefit for the reader. Messages stay brief and reassuring, without hype.",
+      "greeting": "Hello {{prenom}},",
+      "signOff": "The Société Exemple team",
+      "formulas": [
+        "Hello {{prenom}},",
+        "Have a great week,",
+        "Talk soon,",
+        "See you Thursday,",
+        "Questions welcome.",
+        "It only takes two minutes to read.",
+        "The replay is sent to everyone who signed up."
+      ],
+      "footerText": "Société Exemple, 1 rue de l'Exemple, 75000 Paris.",
+      "writingRules": "- Start with \"Hello {{prenom}},\" on its own line.\n- Address the reader politely.\n- Write short sentences, one idea per sentence.\n- State the concrete benefit or the time it takes (\"They save you time\", \"two minutes\").\n- List the key points on one line each, without jargon.\n- End with a short sign-off that fits the context (\"Have a great week,\", \"Talk soon,\", \"See you Thursday,\"), then the signature \"The Société Exemple team\".\n- Offer a single action per email, with a short, explicit button label.\n- Do not use long dashes."
+    }
+  },
+  "chat": {
+    "turn1": {
+      "reply": "I saved the brief and proposed these groups: English speakers, former subscribers, teams and Essentiel users. One question needs your call: is CSV export available on every plan? For shared templates, I'm relying on the workspace memory: they are included in every plan, Essentiel too.",
+      "actions": [
+        {
+          "tool": "set_brief",
+          "input": {
+            "text": "Announce the two December features: templates shared between colleagues and one-click CSV export. Shared templates are included in every plan, Essentiel too. One version in French and one version in English for English-speaking readers. Main link: https://example.com/nouveautes",
+            "mainLink": "https://example.com/nouveautes",
+            "languages": [
+              "fr",
+              "en"
+            ]
+          }
+        },
+        {
+          "tool": "set_category",
+          "input": {
+            "category": "Product news"
+          }
+        },
+        {
+          "tool": "propose_cohorts",
+          "input": {
+            "cohorts": [
+              {
+                "id": "anglophones",
+                "name": "English speakers",
+                "angle": "Present the two new features (templates shared between colleagues, one-click CSV export) in English, simply and directly, with the link to the new features page.",
+                "groups": [
+                  [
+                    {
+                      "attr": "language",
+                      "op": "eq",
+                      "values": [
+                        "en"
+                      ]
+                    }
+                  ]
+                ],
+                "differences": [
+                  {
+                    "aspect": "language",
+                    "text": "In English"
+                  },
+                  {
+                    "aspect": "tone",
+                    "text": "Simple and direct"
+                  }
+                ],
+                "closest": null
+              },
+              {
+                "id": "anciens-abonnes",
+                "name": "Former subscribers",
+                "angle": "Show them what has been added since they left, with no pressure and no unconfirmed promise, and invite them to take a look at the new features.",
+                "groups": [
+                  [
+                    {
+                      "attr": "subscription_status",
+                      "op": "eq",
+                      "values": [
+                        "canceled"
+                      ]
+                    }
+                  ]
+                ],
+                "differences": [
+                  {
+                    "aspect": "angle",
+                    "text": "What has changed since they left"
+                  },
+                  {
+                    "aspect": "tone",
+                    "text": "No pressure"
+                  }
+                ],
+                "closest": "essentiel"
+              },
+              {
+                "id": "equipes",
+                "name": "Multi-person teams",
+                "angle": "Highlight templates shared between colleagues: everyone starts from the same templates. Add one-click CSV export as a second time saver.",
+                "groups": [
+                  [
+                    {
+                      "attr": "seats",
+                      "op": "gte",
+                      "values": [
+                        "2"
+                      ]
+                    }
+                  ]
+                ],
+                "differences": [
+                  {
+                    "aspect": "argument",
+                    "text": "Shared templates first: the whole team starts from the same ones"
+                  }
+                ],
+                "closest": "essentiel"
+              },
+              {
+                "id": "essentiel",
+                "name": "Essentiel plan",
+                "angle": "Remind them that shared templates are included in their plan, then present one-click CSV export as an everyday time saver.",
+                "groups": [
+                  [
+                    {
+                      "attr": "plan",
+                      "op": "eq",
+                      "values": [
+                        "Essentiel"
+                      ]
+                    }
+                  ]
+                ],
+                "differences": [
+                  {
+                    "aspect": "offer",
+                    "text": "Reminder: shared templates are included in Essentiel"
+                  },
+                  {
+                    "aspect": "argument",
+                    "text": "CSV export as an everyday time saver"
+                  }
+                ],
+                "closest": "equipes"
+              }
+            ],
+            "fallbackAngle": "Simply present the two December features, templates shared between colleagues and one-click CSV export, with the link to the new features page.",
+            "questions": [
+              {
+                "id": "csv-offres",
+                "cohortIds": [
+                  "equipes",
+                  "essentiel",
+                  "anciens-abonnes"
+                ],
+                "question": "Is one-click CSV export available on every plan (Essentiel, Pro, Équipe) or only on some?",
+                "why": "I must not promise CSV export to readers whose plan might not include it."
+              }
+            ],
+            "countReason": "English speakers read in English, and each subscription situation gets something different out of these features. Beyond that, the texts would repeat each other.",
+            "axis": {
+              "ids": [
+                "t:f-plan",
+                "t:f-language"
+              ],
+              "reason": "I'm splitting by subscribed plan, and by language for English-speaking readers: a team, an Essentiel customer and a former subscriber don't get the same thing out of these features."
+            },
+            "otherAxes": [
+              {
+                "id": "t:f-sessions_30d",
+                "reason": "By product usage: more useful for a re-engagement email than for an announcement.",
+                "discarded": false
+              },
+              {
+                "id": "t:f-customer_since",
+                "reason": "By customer tenure: the new features are the same for everyone.",
+                "discarded": false
+              },
+              {
+                "id": "t:f-country",
+                "reason": "Country changes nothing in this announcement: the new features are the same everywhere.",
+                "discarded": true
+              },
+              {
+                "id": "t:f-total_paid",
+                "reason": "The amount paid doesn't change what we say about shared templates or the export.",
+                "discarded": true
+              },
+              {
+                "id": "t:f-subscribed_at",
+                "reason": "How long someone has been subscribed to the newsletter changes nothing in the message.",
+                "discarded": true
+              }
+            ],
+            "fallbackDifferences": [
+              {
+                "aspect": "angle",
+                "text": "The two new features, presented simply"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "turn2": {
+      "reply": "I saved your answer: CSV export is available on every plan. I'm now writing the versions, with no offer at all for former subscribers. That's an instruction you may want to keep for your next newsletters, so I'm suggesting it for one-click approval, along with CSV export availability.",
+      "actions": [
+        {
+          "tool": "answer_questions",
+          "input": {
+            "answers": [
+              {
+                "questionId": "csv-offres",
+                "answer": "One-click CSV export is available on every plan (Essentiel, Pro, Équipe)."
+              }
+            ]
+          }
+        },
+        {
+          "tool": "write_versions",
+          "input": {
+            "cohortIds": []
+          }
+        },
+        {
+          "tool": "propose_memory",
+          "input": {
+            "items": [
+              {
+                "kind": "fact",
+                "text": "One-click CSV export is available on every plan (Essentiel, Pro, Équipe)."
+              },
+              {
+                "kind": "rule",
+                "text": "Former subscribers (canceled status) never get any offer."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "write-version": {
+    "resilies": {
+      "subject": "Two December updates to discover",
+      "preheader": "Shared templates and CSV export: see what has changed.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "You left Société Exemple, and here is what has changed since: two December updates are featured on [the new features page](https://example.com/nouveautes).",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "paragraph",
+          "text": "They save you time every day:",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "list",
+          "text": "",
+          "title": "",
+          "url": "",
+          "items": [
+            "**Shared templates:** you and your colleagues use the same templates.",
+            "**One-click CSV export:** your data exports in a single action."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "It only takes two minutes to read.",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "button",
+          "text": "See the new features",
+          "title": "",
+          "url": "https://example.com/nouveautes",
+          "items": []
+        },
+        {
+          "type": "paragraph",
+          "text": "Find everything here: https://example.com/nouveautes",
+          "title": "",
+          "url": "",
+          "items": []
+        }
+      ]
+    },
+    "equipes": {
+      "subject": "Your templates shared between colleagues, and one-click CSV export",
+      "preheader": "Two December updates to save time as a team.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Your team can now start from the same templates: check out the [December updates](https://example.com/nouveautes).",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "heading",
+          "text": "Templates shared between colleagues",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "paragraph",
+          "text": "No more everyone rebuilding their own templates on their own. Everyone uses the same ones, and you save time. Shared templates are included in every plan, Essentiel too.",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "heading",
+          "text": "One-click CSV export",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "paragraph",
+          "text": "A second time saver: you export your data to CSV in a single click. This feature is available on every plan: Essentiel, Pro and Équipe.",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "button",
+          "text": "See the new features",
+          "title": "",
+          "url": "https://example.com/nouveautes",
+          "items": []
+        }
+      ],
+      "greeting": "",
+      "signOff": ""
+    },
+    "anglophones": {
+      "subject": "Two new features for you: shared templates and one-click CSV export",
+      "preheader": "Share templates with your colleagues and export your data to CSV in one click.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Our two December updates are live, and you can see them all on [our new features page](https://example.com/nouveautes). Both are designed to save you time.",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "list",
+          "text": "",
+          "title": "",
+          "url": "",
+          "items": [
+            "**Shared templates:** use the same templates as your colleagues. They are included in every plan, Essentiel too.",
+            "**One-click CSV export:** export your data in a single click. It is available in every plan: Essentiel, Pro and Équipe."
+          ]
+        },
+        {
+          "type": "button",
+          "text": "See the new features",
+          "title": "",
+          "url": "https://example.com/nouveautes",
+          "items": []
+        },
+        {
+          "type": "paragraph",
+          "text": "Questions welcome.",
+          "title": "",
+          "url": "",
+          "items": []
+        }
+      ],
+      "greeting": "Hello {{prenom}},",
+      "signOff": "Have a great week,\nThe Société Exemple team"
+    },
+    "tous-les-autres": {
+      "subject": "Two December updates to save you time",
+      "preheader": "Templates shared between colleagues and one-click CSV export.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Two December updates save you time, and you'll find them all on [the new features page](https://example.com/nouveautes).",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "list",
+          "text": "",
+          "title": "",
+          "url": "",
+          "items": [
+            "**Templates shared between colleagues:** the whole team can use the same templates. They are included in every plan, Essentiel too.",
+            "**One-click CSV export:** your data comes out in one move. It is available on every plan (Essentiel, Pro, Équipe)."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "There's nothing you need to do. Questions welcome.",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "button",
+          "text": "Discover the new features",
+          "title": "",
+          "url": "https://example.com/nouveautes",
+          "items": []
+        }
+      ],
+      "greeting": "",
+      "signOff": ""
+    },
+    "nouveaux": {
+      "subject": "Two new features to use right now",
+      "preheader": "Shared templates and CSV export, included in your plan.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Hello {{prenom}},",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "paragraph",
+          "text": "For recent subscribers like you, here are two December updates to try right now: [discover them here](https://example.com/nouveautes). They save you time.",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "list",
+          "text": "What they let you do:",
+          "title": "",
+          "url": "",
+          "items": [
+            "**Shared templates:** share your templates with your colleagues, so the whole team works with the same ones.",
+            "**One-click CSV export:** get your data in one click."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Both are included in every paid plan. Nothing to turn on at your end.",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "button",
+          "text": "Discover the new features",
+          "title": "",
+          "url": "https://example.com/nouveautes",
+          "items": []
+        },
+        {
+          "type": "paragraph",
+          "text": "See the details here: https://example.com/nouveautes",
+          "title": "",
+          "url": "",
+          "items": []
+        }
+      ]
+    },
+    "anciens-abonnes": {
+      "subject": "Two new features since you left",
+      "preheader": "Templates shared between colleagues and one-click CSV export: explore them at your own pace.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Since you left, two new features have arrived, and you can discover them on [our new features page](https://example.com/nouveautes).",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "list",
+          "text": "",
+          "title": "",
+          "url": "",
+          "items": [
+            "**Templates shared between colleagues:** they are included in every plan, Essentiel too.",
+            "**One-click CSV export:** it is available on every plan (Essentiel, Pro, Équipe)."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "No obligation, it's simply a chance to see what has changed.",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "button",
+          "text": "See the new features",
+          "title": "",
+          "url": "https://example.com/nouveautes",
+          "items": []
+        },
+        {
+          "type": "paragraph",
+          "text": "Questions welcome.",
+          "title": "",
+          "url": "",
+          "items": []
+        }
+      ],
+      "greeting": "",
+      "signOff": ""
+    },
+    "essentiel": {
+      "subject": "Your shared templates and one-click CSV export",
+      "preheader": "Two December updates, included in your Essentiel plan.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "With the Essentiel plan, you already get both December updates: [discover them here](https://example.com/nouveautes).",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "paragraph",
+          "text": "**Templates shared between colleagues** are included in your plan. You don't need to change anything to use them.",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "paragraph",
+          "text": "Another new feature: **one-click CSV export**. It is also available on your plan and saves you time every day.",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "list",
+          "text": "",
+          "title": "",
+          "url": "",
+          "items": [
+            "Templates shared between colleagues, included in Essentiel",
+            "One-click CSV export, available in Essentiel"
+          ]
+        },
+        {
+          "type": "button",
+          "text": "See the new features",
+          "title": "",
+          "url": "https://example.com/nouveautes",
+          "items": []
+        },
+        {
+          "type": "paragraph",
+          "text": "Questions welcome.",
+          "title": "",
+          "url": "",
+          "items": []
+        }
+      ],
+      "greeting": "",
+      "signOff": ""
+    },
+    "version-unique": {
+      "subject": "December's new features",
+      "preheader": "Shared templates and CSV export.",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Here are December's new features, all on [the new features page](https://example.com/nouveautes).",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "list",
+          "text": "",
+          "title": "",
+          "url": "",
+          "items": [
+            "**Templates shared between colleagues:** the whole team can use the same templates. They are included in every plan, Essentiel too.",
+            "**One-click CSV export:** your data comes out in one move. It is available on every plan (Essentiel, Pro, Équipe)."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "There's nothing you need to do. Questions welcome.",
+          "title": "",
+          "url": "",
+          "items": []
+        },
+        {
+          "type": "button",
+          "text": "Discover the new features",
+          "title": "",
+          "url": "https://example.com/nouveautes",
+          "items": []
+        }
+      ],
+      "greeting": "",
+      "signOff": ""
+    }
+  },
+  "data-map": {
+    "*": {
+      "overview": "Your data mainly tells you which plan each person has, where their subscription stands and whether they still use the product. It also lets you tell apart the readers who aren't customers yet.",
+      "levers": [
+        {
+          "key": "offre",
+          "name": "Subscribed plan",
+          "description": "Talk to each person about their plan: what it includes, what the next plan up adds, and speak differently to a team than to a solo user.",
+          "kind": "offer",
+          "fields": [
+            "plan",
+            "seats"
+          ],
+          "examples": [
+            {
+              "name": "Essentiel plan",
+              "groups": [
+                [
+                  {
+                    "attr": "plan",
+                    "op": "eq",
+                    "values": [
+                      "Essentiel"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Pro and Équipe plans",
+              "groups": [
+                [
+                  {
+                    "attr": "plan",
+                    "op": "in",
+                    "values": [
+                      "Pro",
+                      "Équipe"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Teams of 5 seats or more",
+              "groups": [
+                [
+                  {
+                    "attr": "seats",
+                    "op": "gte",
+                    "values": [
+                      "5"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Not a customer yet",
+              "groups": [
+                [
+                  {
+                    "attr": "plan",
+                    "op": "not_exists",
+                    "values": []
+                  }
+                ]
+              ]
+            }
+          ],
+          "confidence": "high",
+          "ambiguities": [
+            {
+              "field": "plan",
+              "question": "Your plan field is Essentiel, Pro or Équipe: is that the order from cheapest to most expensive?"
+            }
+          ]
+        },
+        {
+          "key": "etat-abonnement",
+          "name": "Subscription status",
+          "description": "Adapt the tone and message depending on whether the reader is subscribed, on a trial, behind on payment or gone: welcome, reassure, nudge or win back.",
+          "kind": "payment",
+          "fields": [
+            "subscription_status",
+            "canceled_at"
+          ],
+          "examples": [
+            {
+              "name": "Active subscribers",
+              "groups": [
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "eq",
+                    "values": [
+                      "active"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "On a trial",
+              "groups": [
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "eq",
+                    "values": [
+                      "trialing"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Payment to settle",
+              "groups": [
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "eq",
+                    "values": [
+                      "past_due"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Canceled less than 90 days ago",
+              "groups": [
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "eq",
+                    "values": [
+                      "canceled"
+                    ]
+                  },
+                  {
+                    "attr": "canceled_at",
+                    "op": "within_days",
+                    "values": [
+                      "90"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          "confidence": "high",
+          "ambiguities": [
+            {
+              "field": "subscription_status",
+              "question": "What does the past_due status mean for you: a late payment, or a suspended account?"
+            }
+          ]
+        },
+        {
+          "key": "usage-produit",
+          "name": "Product usage",
+          "description": "Nudge those who haven't come back in a long time and highlight the logical next step for those who use the product regularly.",
+          "kind": "usage",
+          "fields": [
+            "last_seen_at"
+          ],
+          "examples": [
+            {
+              "name": "Seen this month",
+              "groups": [
+                [
+                  {
+                    "attr": "last_seen_at",
+                    "op": "within_days",
+                    "values": [
+                      "30"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Less active",
+              "groups": [
+                [
+                  {
+                    "attr": "last_seen_at",
+                    "op": "older_than_days",
+                    "values": [
+                      "30"
+                    ]
+                  },
+                  {
+                    "attr": "last_seen_at",
+                    "op": "within_days",
+                    "values": [
+                      "90"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Away for more than 90 days",
+              "groups": [
+                [
+                  {
+                    "attr": "last_seen_at",
+                    "op": "older_than_days",
+                    "values": [
+                      "90"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          "confidence": "medium",
+          "ambiguities": [
+            {
+              "field": "last_seen_at",
+              "question": "Does the last visit mean a login to the product, or a visit to your website?"
+            }
+          ]
+        },
+        {
+          "key": "anciennete-client",
+          "name": "Customer tenure",
+          "description": "Welcome new customers with first steps, and thank or show something new to those who have been around for a long time.",
+          "kind": "seniority",
+          "fields": [
+            "customer_since"
+          ],
+          "examples": [
+            {
+              "name": "New customers",
+              "groups": [
+                [
+                  {
+                    "attr": "customer_since",
+                    "op": "within_days",
+                    "values": [
+                      "90"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "First-year customers",
+              "groups": [
+                [
+                  {
+                    "attr": "customer_since",
+                    "op": "older_than_days",
+                    "values": [
+                      "90"
+                    ]
+                  },
+                  {
+                    "attr": "customer_since",
+                    "op": "within_days",
+                    "values": [
+                      "365"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Long-time customers",
+              "groups": [
+                [
+                  {
+                    "attr": "customer_since",
+                    "op": "older_than_days",
+                    "values": [
+                      "365"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          "confidence": "high",
+          "ambiguities": []
+        },
+        {
+          "key": "langue",
+          "name": "Reading language",
+          "description": "Write the newsletter in each reader's language, with the same message adapted.",
+          "kind": "language",
+          "fields": [
+            "language"
+          ],
+          "examples": [
+            {
+              "name": "French readers",
+              "groups": [
+                [
+                  {
+                    "attr": "language",
+                    "op": "eq",
+                    "values": [
+                      "fr"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "English readers",
+              "groups": [
+                [
+                  {
+                    "attr": "language",
+                    "op": "eq",
+                    "values": [
+                      "en"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          "confidence": "high",
+          "ambiguities": []
+        },
+        {
+          "key": "achats",
+          "name": "Amount paid",
+          "description": "Thank the biggest customers, and give smaller spenders a simpler, more accessible angle.",
+          "kind": "purchases",
+          "fields": [
+            "total_paid"
+          ],
+          "examples": [
+            {
+              "name": "Nothing paid yet",
+              "groups": [
+                [
+                  {
+                    "attr": "total_paid",
+                    "op": "lte",
+                    "values": [
+                      "0"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Customers above 1000",
+              "groups": [
+                [
+                  {
+                    "attr": "total_paid",
+                    "op": "gte",
+                    "values": [
+                      "1000"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          "confidence": "medium",
+          "ambiguities": [
+            {
+              "field": "total_paid",
+              "question": "Does total paid count everything the customer has paid since the start, or only a recent period?"
+            }
+          ]
+        },
+        {
+          "key": "lieu",
+          "name": "Location",
+          "description": "Adapt the tone and references to the reader's country or city, for example by telling France apart from other French-speaking countries.",
+          "kind": "place",
+          "fields": [
+            "country",
+            "city"
+          ],
+          "examples": [
+            {
+              "name": "France",
+              "groups": [
+                [
+                  {
+                    "attr": "country",
+                    "op": "eq",
+                    "values": [
+                      "FR"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Belgium and Switzerland",
+              "groups": [
+                [
+                  {
+                    "attr": "country",
+                    "op": "in",
+                    "values": [
+                      "BE",
+                      "CH"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Canada",
+              "groups": [
+                [
+                  {
+                    "attr": "country",
+                    "op": "eq",
+                    "values": [
+                      "CA"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Paris",
+              "groups": [
+                [
+                  {
+                    "attr": "city",
+                    "op": "eq",
+                    "values": [
+                      "Paris"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          "confidence": "medium",
+          "ambiguities": []
+        },
+        {
+          "key": "anciennete-newsletter",
+          "name": "Reading tenure",
+          "description": "Welcome new subscribers and speak differently to those who have been reading you for a long time.",
+          "kind": "engagement",
+          "fields": [
+            "subscribed_at"
+          ],
+          "examples": [
+            {
+              "name": "Recent subscribers",
+              "groups": [
+                [
+                  {
+                    "attr": "subscribed_at",
+                    "op": "within_days",
+                    "values": [
+                      "60"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "name": "Loyal readers",
+              "groups": [
+                [
+                  {
+                    "attr": "subscribed_at",
+                    "op": "older_than_days",
+                    "values": [
+                      "365"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          "confidence": "high",
+          "ambiguities": []
+        }
+      ]
+    }
+  },
+  "lever-from-text": {
+    "*": {
+      "possible": false,
+      "reason": "Your data contains neither purchases nor applied discounts: connect your payment tool or an order export with the discounted price or the promo code.",
+      "lever": null
+    }
+  },
+  "site-brand": {
+    "*": {
+      "brandName": "Example Domain",
+      "tone": "The site is in English, very brief and factual. Sentences are short, neutral and informative, with no warmth or sales pitch. The register is technical and impersonal, without addressing the reader directly.",
+      "greeting": "Hello {{prenom}},",
+      "signOff": "Best regards,\nThe Example Domain team",
+      "writingRules": "- Write short, factual sentences\n- Stay neutral, with no sales pitch\n- Get straight to the point, with no enthusiastic phrasing"
+    }
+  },
+  "regroup": {
+    "n6": {
+      "countReason": "Pro customers get their own version, focused on exporting their reports.",
+      "cohorts": [
+        {
+          "id": "anglophones",
+          "name": "English speakers",
+          "angle": "Present the two new features (templates shared between colleagues, one-click CSV export) in English, simply and directly, with the link to the new features page.",
+          "groups": [
+            [
+              {
+                "attr": "language",
+                "op": "eq",
+                "values": [
+                  "en"
+                ]
+              }
+            ]
+          ],
+          "differences": [
+            {
+              "aspect": "language",
+              "text": "In English"
+            },
+            {
+              "aspect": "tone",
+              "text": "Simple and direct"
+            }
+          ],
+          "closest": null
+        },
+        {
+          "id": "anciens-abonnes",
+          "name": "Former subscribers",
+          "angle": "Show them what has been added since they left, with no pressure and no unconfirmed promise, and invite them to take a look at the new features.",
+          "groups": [
+            [
+              {
+                "attr": "subscription_status",
+                "op": "eq",
+                "values": [
+                  "canceled"
+                ]
+              }
+            ]
+          ],
+          "differences": [
+            {
+              "aspect": "angle",
+              "text": "What has changed since they left"
+            },
+            {
+              "aspect": "tone",
+              "text": "No pressure"
+            }
+          ],
+          "closest": "essentiel"
+        },
+        {
+          "id": "equipes",
+          "name": "Multi-person teams",
+          "angle": "Highlight templates shared between colleagues: everyone starts from the same templates. Add one-click CSV export as a second time saver.",
+          "groups": [
+            [
+              {
+                "attr": "seats",
+                "op": "gte",
+                "values": [
+                  "2"
+                ]
+              }
+            ]
+          ],
+          "differences": [
+            {
+              "aspect": "argument",
+              "text": "Shared templates first: the whole team starts from the same ones"
+            }
+          ],
+          "closest": "essentiel"
+        },
+        {
+          "id": "essentiel",
+          "name": "Essentiel plan",
+          "angle": "Remind them that shared templates are included in their plan, then present one-click CSV export as an everyday time saver.",
+          "groups": [
+            [
+              {
+                "attr": "plan",
+                "op": "eq",
+                "values": [
+                  "Essentiel"
+                ]
+              }
+            ]
+          ],
+          "differences": [
+            {
+              "aspect": "offer",
+              "text": "Reminder: shared templates are included in Essentiel"
+            },
+            {
+              "aspect": "argument",
+              "text": "CSV export as an everyday time saver"
+            }
+          ],
+          "closest": "equipes"
+        },
+        {
+          "id": "pro",
+          "name": "Pro plan",
+          "angle": "Show one-click CSV export on their reports, then shared templates for the colleagues they invite.",
+          "groups": [
+            [
+              {
+                "attr": "plan",
+                "op": "eq",
+                "values": [
+                  "Pro"
+                ]
+              }
+            ]
+          ],
+          "differences": [
+            {
+              "aspect": "offer",
+              "text": "Pro plan: CSV export on their reports"
+            }
+          ],
+          "closest": "essentiel"
+        }
+      ],
+      "fallbackAngle": "Simply present the two December features, templates shared between colleagues and one-click CSV export, with the link to the new features page.",
+      "fallbackDifferences": [
+        {
+          "aspect": "angle",
+          "text": "The two new features, presented simply"
+        }
+      ],
+      "questions": [
+        {
+          "id": "csv-offres",
+          "cohortIds": [
+            "equipes",
+            "essentiel",
+            "anciens-abonnes"
+          ],
+          "question": "Is one-click CSV export available on every plan (Essentiel, Pro, Équipe) or only on some?",
+          "why": "I must not promise CSV export to readers whose plan might not include it."
+        }
+      ]
+    }
+  },
+  "graph-traits": {
+    "*": {
+      "traits": [
+        {
+          "key": "cycle-de-vie",
+          "name": "Lifecycle",
+          "description": "You adapt your message depending on whether the customer is on a trial, active, behind on payment, canceled or won back.",
+          "kind": "payment",
+          "confidence": "high",
+          "method": "rules",
+          "field": null,
+          "bounds": [],
+          "labels": [],
+          "rules": [
+            {
+              "label": "Won back",
+              "groups": [
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "eq",
+                    "values": [
+                      "active"
+                    ]
+                  },
+                  {
+                    "attr": "canceled_at",
+                    "op": "exists",
+                    "values": []
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "On trial",
+              "groups": [
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "eq",
+                    "values": [
+                      "trialing"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Late payment",
+              "groups": [
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "eq",
+                    "values": [
+                      "past_due"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Canceled",
+              "groups": [
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "eq",
+                    "values": [
+                      "canceled"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Active",
+              "groups": [
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "eq",
+                    "values": [
+                      "active"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          "multi": false,
+          "otherLabel": null
+        },
+        {
+          "key": "valeur-client",
+          "name": "Customer value",
+          "description": "You tell big contributors apart from small accounts to personalize your offers and your tone.",
+          "kind": "purchases",
+          "confidence": "medium",
+          "method": "rules",
+          "field": null,
+          "bounds": [],
+          "labels": [],
+          "rules": [
+            {
+              "label": "High value",
+              "groups": [
+                [
+                  {
+                    "attr": "total_paid",
+                    "op": "gte",
+                    "values": [
+                      "1500"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Medium value",
+              "groups": [
+                [
+                  {
+                    "attr": "total_paid",
+                    "op": "gte",
+                    "values": [
+                      "400"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Low value",
+              "groups": [
+                [
+                  {
+                    "attr": "total_paid",
+                    "op": "gt",
+                    "values": [
+                      "0"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "No payment",
+              "groups": [
+                [
+                  {
+                    "attr": "total_paid",
+                    "op": "eq",
+                    "values": [
+                      "0"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          "multi": false,
+          "otherLabel": null
+        },
+        {
+          "key": "niveau-usage",
+          "name": "Usage level",
+          "description": "You speak differently to power users, regular users and nearly inactive ones.",
+          "kind": "usage",
+          "confidence": "medium",
+          "method": "rules",
+          "field": null,
+          "bounds": [],
+          "labels": [],
+          "rules": [
+            {
+              "label": "Intensive",
+              "groups": [
+                [
+                  {
+                    "attr": "sessions_30d",
+                    "op": "gte",
+                    "values": [
+                      "30"
+                    ]
+                  },
+                  {
+                    "attr": "active_weeks_12",
+                    "op": "gte",
+                    "values": [
+                      "8"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Regular",
+              "groups": [
+                [
+                  {
+                    "attr": "sessions_30d",
+                    "op": "gte",
+                    "values": [
+                      "8"
+                    ]
+                  },
+                  {
+                    "attr": "active_weeks_12",
+                    "op": "gte",
+                    "values": [
+                      "4"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Occasional",
+              "groups": [
+                [
+                  {
+                    "attr": "sessions_30d",
+                    "op": "gte",
+                    "values": [
+                      "1"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Inactive",
+              "groups": [
+                [
+                  {
+                    "attr": "sessions_30d",
+                    "op": "eq",
+                    "values": [
+                      "0"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          "multi": false,
+          "otherLabel": null
+        },
+        {
+          "key": "anciennete-client",
+          "name": "Customer tenure",
+          "description": "You tell new customers apart from long-time loyal ones, to welcome or thank them.",
+          "kind": "seniority",
+          "confidence": "high",
+          "method": "dateBuckets",
+          "field": "customer_since",
+          "bounds": [
+            30,
+            90,
+            180,
+            365
+          ],
+          "labels": [
+            "New",
+            "Under 3 months",
+            "3 to 6 months",
+            "6 to 12 months",
+            "Over a year"
+          ],
+          "rules": [],
+          "multi": false,
+          "otherLabel": null
+        },
+        {
+          "key": "anciennete-newsletter",
+          "name": "Newsletter tenure",
+          "description": "You adapt your tone to when the contact joined your newsletter.",
+          "kind": "seniority",
+          "confidence": "high",
+          "method": "dateBuckets",
+          "field": "subscribed_at",
+          "bounds": [
+            30,
+            90,
+            180,
+            365
+          ],
+          "labels": [
+            "Brand new",
+            "Under 3 months",
+            "3 to 6 months",
+            "6 to 12 months",
+            "Over a year"
+          ],
+          "rules": [],
+          "multi": false,
+          "otherLabel": null
+        },
+        {
+          "key": "options-achetees",
+          "name": "Purchased add-ons",
+          "description": "You highlight the add-ons already in use or suggest the missing ones.",
+          "kind": "purchases",
+          "confidence": "high",
+          "method": "rules",
+          "field": null,
+          "bounds": [],
+          "labels": [],
+          "rules": [
+            {
+              "label": "API",
+              "groups": [
+                [
+                  {
+                    "attr": "addon_api",
+                    "op": "eq",
+                    "values": [
+                      "true"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Export",
+              "groups": [
+                [
+                  {
+                    "attr": "addon_export",
+                    "op": "eq",
+                    "values": [
+                      "true"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "SSO",
+              "groups": [
+                [
+                  {
+                    "attr": "addon_sso",
+                    "op": "eq",
+                    "values": [
+                      "true"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          "multi": true,
+          "otherLabel": "No option"
+        },
+        {
+          "key": "recence-connexion",
+          "name": "Login recency",
+          "description": "You nudge customers who no longer log in and recognize those who are active.",
+          "kind": "engagement",
+          "confidence": "high",
+          "method": "dateBuckets",
+          "field": "last_seen_at",
+          "bounds": [
+            7,
+            30,
+            90
+          ],
+          "labels": [
+            "This week",
+            "This month",
+            "This quarter",
+            "Older"
+          ],
+          "rules": [],
+          "multi": false,
+          "otherLabel": null
+        },
+        {
+          "key": "taille-equipe",
+          "name": "Team size",
+          "description": "You send a message suited to freelancers, small teams or large organizations.",
+          "kind": "other",
+          "confidence": "medium",
+          "method": "numberBuckets",
+          "field": "seats",
+          "bounds": [
+            1,
+            5,
+            10
+          ],
+          "labels": [
+            "Solo",
+            "Small team",
+            "Medium team",
+            "Large team"
+          ],
+          "rules": [],
+          "multi": false,
+          "otherLabel": null
+        },
+        {
+          "key": "risque-depart",
+          "name": "Churn risk",
+          "description": "You spot paying customers who are disengaging so you can send them a retention message.",
+          "kind": "engagement",
+          "confidence": "low",
+          "method": "rules",
+          "field": null,
+          "bounds": [],
+          "labels": [],
+          "rules": [
+            {
+              "label": "High risk",
+              "groups": [
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "in",
+                    "values": [
+                      "active",
+                      "past_due"
+                    ]
+                  },
+                  {
+                    "attr": "last_seen_at",
+                    "op": "older_than_days",
+                    "values": [
+                      "60"
+                    ]
+                  }
+                ],
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "eq",
+                    "values": [
+                      "past_due"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "To watch",
+              "groups": [
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "eq",
+                    "values": [
+                      "active"
+                    ]
+                  },
+                  {
+                    "attr": "sessions_30d",
+                    "op": "lt",
+                    "values": [
+                      "4"
+                    ]
+                  }
+                ]
+              ]
+            },
+            {
+              "label": "Stable",
+              "groups": [
+                [
+                  {
+                    "attr": "subscription_status",
+                    "op": "in",
+                    "values": [
+                      "active",
+                      "trialing"
+                    ]
+                  }
+                ]
+              ]
+            }
+          ],
+          "multi": false,
+          "otherLabel": "Out of scope"
+        },
+        {
+          "key": "satisfaction-nps",
+          "name": "NPS satisfaction",
+          "description": "You thank promoters and respond to detractors in your messages.",
+          "kind": "engagement",
+          "confidence": "medium",
+          "method": "numberBuckets",
+          "field": "nps_score",
+          "bounds": [
+            6,
+            8
+          ],
+          "labels": [
+            "Detractor",
+            "Passive",
+            "Promoter"
+          ],
+          "rules": [],
+          "multi": false,
+          "otherLabel": null
+        }
+      ]
+    }
+  },
+  "graph-trait-from-text": {
+    "*": {
+      "possible": true,
+      "reason": "I'm using the \"total paid\" field (total_paid), which ranges from €0 to €3,870.",
+      "trait": {
+        "key": "taille_client",
+        "name": "Big, medium and small customers",
+        "description": "Groups your customers by how much they have paid in total: big above €1,000, medium between €300 and €1,000, small below €300. The €300 threshold is my own choice, you can adjust it.",
+        "kind": "purchases",
+        "confidence": "medium",
+        "method": "rules",
+        "field": null,
+        "bounds": [],
+        "labels": [],
+        "rules": [
+          {
+            "label": "Large customers",
+            "groups": [
+              [
+                {
+                  "attr": "total_paid",
+                  "op": "gt",
+                  "values": [
+                    "1000"
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "label": "Medium customers",
+            "groups": [
+              [
+                {
+                  "attr": "total_paid",
+                  "op": "gte",
+                  "values": [
+                    "300"
+                  ]
+                },
+                {
+                  "attr": "total_paid",
+                  "op": "lte",
+                  "values": [
+                    "1000"
+                  ]
+                }
+              ]
+            ]
+          },
+          {
+            "label": "Small customers",
+            "groups": [
+              [
+                {
+                  "attr": "total_paid",
+                  "op": "lt",
+                  "values": [
+                    "300"
+                  ]
+                }
+              ]
+            ]
+          }
+        ],
+        "multi": false,
+        "otherLabel": null
+      }
+    }
+  },
+  "graph-gender": {
+    "*": {
+      "names": [
+        {
+          "name": "Zoé",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Bastien",
+          "gender": "m",
+          "confidence": 0.98
+        },
+        {
+          "name": "Rayan",
+          "gender": "m",
+          "confidence": 0.95
+        },
+        {
+          "name": "Nina",
+          "gender": "f",
+          "confidence": 0.97
+        },
+        {
+          "name": "Anna",
+          "gender": "f",
+          "confidence": 0.97
+        },
+        {
+          "name": "Inès",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Yanis",
+          "gender": "m",
+          "confidence": 0.97
+        },
+        {
+          "name": "Clara",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Mehdi",
+          "gender": "m",
+          "confidence": 0.98
+        },
+        {
+          "name": "Alice",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Dominique",
+          "gender": "u",
+          "confidence": 0.5
+        },
+        {
+          "name": "Léa",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Paul",
+          "gender": "m",
+          "confidence": 0.98
+        },
+        {
+          "name": "Thomas",
+          "gender": "m",
+          "confidence": 0.98
+        },
+        {
+          "name": "Chloé",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Adam",
+          "gender": "m",
+          "confidence": 0.97
+        },
+        {
+          "name": "Lina",
+          "gender": "f",
+          "confidence": 0.96
+        },
+        {
+          "name": "Louise",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Service",
+          "gender": "u",
+          "confidence": 0
+        },
+        {
+          "name": "Sarah",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Eva",
+          "gender": "f",
+          "confidence": 0.97
+        },
+        {
+          "name": "Pauline",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Arthur",
+          "gender": "m",
+          "confidence": 0.98
+        },
+        {
+          "name": "Contact",
+          "gender": "u",
+          "confidence": 0
+        },
+        {
+          "name": "Emma",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Nathan",
+          "gender": "m",
+          "confidence": 0.97
+        },
+        {
+          "name": "Claude",
+          "gender": "u",
+          "confidence": 0.7
+        },
+        {
+          "name": "Théo",
+          "gender": "m",
+          "confidence": 0.97
+        },
+        {
+          "name": "Jade",
+          "gender": "f",
+          "confidence": 0.9
+        },
+        {
+          "name": "Jules",
+          "gender": "m",
+          "confidence": 0.98
+        },
+        {
+          "name": "Noah",
+          "gender": "m",
+          "confidence": 0.93
+        },
+        {
+          "name": "Antoine",
+          "gender": "m",
+          "confidence": 0.98
+        },
+        {
+          "name": "Hugo",
+          "gender": "m",
+          "confidence": 0.98
+        },
+        {
+          "name": "Julie",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Louis",
+          "gender": "m",
+          "confidence": 0.98
+        },
+        {
+          "name": "Tom",
+          "gender": "m",
+          "confidence": 0.97
+        },
+        {
+          "name": "Lucas",
+          "gender": "m",
+          "confidence": 0.98
+        },
+        {
+          "name": "Manon",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Sacha",
+          "gender": "u",
+          "confidence": 0.6
+        },
+        {
+          "name": "Margaux",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Mathilde",
+          "gender": "f",
+          "confidence": 0.98
+        },
+        {
+          "name": "Victor",
+          "gender": "m",
+          "confidence": 0.98
+        },
+        {
+          "name": "Charlie",
+          "gender": "u",
+          "confidence": 0.6
+        },
+        {
+          "name": "Maxime",
+          "gender": "m",
+          "confidence": 0.9
+        },
+        {
+          "name": "Alex",
+          "gender": "u",
+          "confidence": 0.7
+        },
+        {
+          "name": "Camille",
+          "gender": "u",
+          "confidence": 0.75
+        },
+        {
+          "name": "Julien",
+          "gender": "m",
+          "confidence": 0.98
+        },
+        {
+          "name": "Élise",
+          "gender": "f",
+          "confidence": 0.98
+        }
+      ]
+    }
+  },
+  "graph-insights": {
+    "*": {
+      "items": [
+        {
+          "text": "The 491 \"Canceled\" contacts are all \"Inactive\" on usage, and 92% haven't logged in for more than three months. A product newsletter talks to them about features they no longer use: a short, separate win-back message works better.",
+          "axis": "t:ia-cycle-de-vie",
+          "value": "Canceled",
+          "crossAxis": "t:ia-niveau-usage",
+          "crossValue": "Inactive"
+        },
+        {
+          "text": "The 170 \"High value\" contacts are 66% in a large team, versus 9% of customers, and all on the Équipe plan. Content about collaboration and running things as a team speaks directly to them.",
+          "axis": "t:ia-valeur-client",
+          "value": "High value",
+          "crossAxis": "t:ia-taille-equipe",
+          "crossValue": "Large team"
+        },
+        {
+          "text": "The 149 \"On trial\" contacts all have no payment: they are a group in their own right. An activation series, with use cases and first steps, makes more sense for them than the general newsletter.",
+          "axis": "t:ia-cycle-de-vie",
+          "value": "On trial",
+          "crossAxis": "t:ia-valeur-client",
+          "crossValue": "No payment"
+        },
+        {
+          "text": "The 149 contacts at \"High risk\" of churn form a segment to handle separately. A listening tone, with help resources and a human contact, will work better than a promotion.",
+          "axis": "t:ia-risque-depart",
+          "value": "High risk",
+          "crossAxis": null,
+          "crossValue": null
+        },
+        {
+          "text": "The 366 English-speaking contacts make up 13% of contacts: 152 in the United Kingdom, 107 in Germany and 107 with no known country. An English version of the newsletter speaks to them better than the French one.",
+          "axis": "t:f-language",
+          "value": "en",
+          "crossAxis": "t:f-country",
+          "crossValue": "GB"
+        },
+        {
+          "text": "NPS is filled in for only 113 contacts out of 2,907 (2,794 missing). Too sparse to segment on or to adapt the tone: better not to rely on it until collection has been broadened.",
+          "axis": "t:ia-satisfaction-nps",
+          "value": null,
+          "crossAxis": null,
+          "crossValue": null
+        }
+      ]
+    }
+  },
+  "graph-branches": {
+    "*": {
+      "recommended": [
+        {
+          "axes": [
+            "t:ia-cycle-de-vie"
+          ],
+          "reason": "The message changes clearly: \"On trial\" contacts get a call to move to a paid plan to unlock export and the API, \"Canceled\" and \"Won back\" contacts a reminder of what has changed. \"Active\" contacts discover the new feature included in their plan."
+        },
+        {
+          "axes": [
+            "t:ia-options-achetees"
+          ],
+          "reason": "Customers with no add-on are shown one-click export and the API as an immediate gain. Those who already have Export or API get the new feature that complements their usage instead, and those who have both get a thank-you message."
+        },
+        {
+          "axes": [
+            "t:ia-niveau-usage"
+          ],
+          "reason": "\"Intensive\" users want to know how export and the API speed up their work. \"Inactive\" users need a reason to come back, and \"Occasional\" users a simple example of how to use it."
+        },
+        {
+          "axes": [
+            "t:f-plan"
+          ],
+          "reason": "The message about access to export and the API on every paid plan is worded differently for Essentiel, Pro and Équipe. For Équipe, we talk about sharing and automating as a team; for Essentiel, about saving time every day."
+        },
+        {
+          "axes": [
+            "t:f-job_role"
+          ],
+          "reason": "\"Développeur\" contacts are drawn to the API, \"Marketing\" and \"Ventes\" to one-click CSV export. \"Fondateur\" contacts mostly care about the time saved and the value of the paid plan."
+        },
+        {
+          "axes": [
+            "t:ia-cycle-de-vie",
+            "t:ia-niveau-usage"
+          ],
+          "reason": "Among \"Active\" contacts, an \"Intensive\" and an \"Occasional\" user don't call for the same message. \"Canceled\" contacts are all \"Inactive\", so this combination is mostly useful to tell \"Active\" and \"Won back\" contacts apart, with groups to check."
+        }
+      ],
+      "rejected": [
+        {
+          "axis": "t:ia-valeur-client",
+          "reason": "\"On trial\" contacts are all \"No payment\" and the rest follows the plan: the versions would say the same thing as the lifecycle."
+        },
+        {
+          "axis": "t:client-taille-client",
+          "reason": "It overlaps with customer value and the plan, and the amount paid doesn't change what we say about export and the API."
+        },
+        {
+          "axis": "t:ia-anciennete-client",
+          "reason": "Tenure doesn't really change the message about a new product feature."
+        },
+        {
+          "axis": "t:ia-anciennete-newsletter",
+          "reason": "It has nothing to do with the new export and API features, and 70% of contacts are in the same bracket."
+        },
+        {
+          "axis": "t:ia-recence-connexion",
+          "reason": "It almost entirely overlaps with usage level and lifecycle, so the versions would be redundant."
+        },
+        {
+          "axis": "t:ia-taille-equipe",
+          "reason": "Very unbalanced (62 in a medium team), and the large team matches the Équipe plan exactly, which is already covered."
+        },
+        {
+          "axis": "t:ia-risque-depart",
+          "reason": "The message is a sales message, not a retention message, and 1,355 contacts are out of scope."
+        },
+        {
+          "axis": "t:ia-satisfaction-nps",
+          "reason": "Nearly empty (2,794 missing) and unrelated to this message."
+        },
+        {
+          "axis": "t:f-beta_tester",
+          "reason": "Very unbalanced (34 \"Oui\") and unrelated to the announcement."
+        },
+        {
+          "axis": "t:f-city",
+          "reason": "The city changes nothing in a product announcement."
+        },
+        {
+          "axis": "t:f-country",
+          "reason": "The country doesn't change the message, it only matters for language, which another axis already covers."
+        },
+        {
+          "axis": "t:f-language",
+          "reason": "Very unbalanced (366 in English). Language is a matter of translation, not a difference in message."
+        },
+        {
+          "axis": "t:f-last_payment_at",
+          "reason": "Sparsely filled in (1,504 empty) and of little use for this message."
+        },
+        {
+          "axis": "t:f-paid_last_90d",
+          "reason": "It overlaps with the plan and customer value, so the versions would say the same thing."
+        },
+        {
+          "axis": "t:f-signup_source",
+          "reason": "The signup source has nothing to do with this announcement."
+        },
+        {
+          "axis": "t:b-emailType",
+          "reason": "Whether the address is a business or personal one doesn't change the message about export and the API."
+        },
+        {
+          "axis": "t:b-domainSize",
+          "reason": "Sparse and very unbalanced, and the message isn't aimed at accounts from the same domain."
+        },
+        {
+          "axis": "t:b-zone",
+          "reason": "The region doesn't change the content of the announcement."
+        },
+        {
+          "axis": "t:b-timezone",
+          "reason": "Useful only for the send time, not for tailoring the message."
+        },
+        {
+          "axis": "t:b-sources",
+          "reason": "It only singles out contacts with no customer data, which doesn't change the message."
+        },
+        {
+          "axis": "t:b-gender",
+          "reason": "The message doesn't change by gender."
+        }
+      ]
+    }
+  },
+  "workflow-from-text": {
+    "*": {
+      "possible": true,
+      "reason": "A welcome email at sign-up, a second email based on the address type, then a reminder if no project is created within three days. The journey stops as soon as the person becomes a customer.",
+      "name": "New sign-up welcome",
+      "trigger": "user.signed_up",
+      "goal": "customer.created",
+      "entryMode": "once",
+      "steps": [
+        {
+          "id": "s1",
+          "type": "send",
+          "label": "Welcome",
+          "templateId": "",
+          "waitMode": "none",
+          "amount": 0,
+          "unit": "days",
+          "event": "",
+          "trait": "",
+          "value": "",
+          "next": "w1",
+          "timeoutNext": "",
+          "branches": [],
+          "defaultNext": "",
+          "brief": "Thank them for signing up and give the first useful step, in one sentence and one button."
+        },
+        {
+          "id": "w1",
+          "type": "wait",
+          "label": "Two days",
+          "templateId": "",
+          "waitMode": "duration",
+          "amount": 2,
+          "unit": "days",
+          "event": "",
+          "trait": "",
+          "value": "",
+          "next": "c1",
+          "timeoutNext": "",
+          "branches": [],
+          "defaultNext": "",
+          "brief": ""
+        },
+        {
+          "id": "c1",
+          "type": "condition",
+          "label": "Work address?",
+          "templateId": "",
+          "waitMode": "none",
+          "amount": 0,
+          "unit": "days",
+          "event": "",
+          "trait": "",
+          "value": "",
+          "next": "",
+          "timeoutNext": "",
+          "branches": [
+            {
+              "label": "Work",
+              "conditions": [
+                {
+                  "id": "addressType",
+                  "paramsJson": "{\"types\":[\"professional\"]}"
+                }
+              ],
+              "next": "s2"
+            }
+          ],
+          "defaultNext": "s3",
+          "brief": ""
+        },
+        {
+          "id": "s2",
+          "type": "send",
+          "label": "Tips for their company",
+          "templateId": "",
+          "waitMode": "none",
+          "amount": 0,
+          "unit": "days",
+          "event": "",
+          "trait": "",
+          "value": "",
+          "next": "w2",
+          "timeoutNext": "",
+          "branches": [],
+          "defaultNext": "",
+          "brief": "Two concrete ideas for their company, based on its industry and size. Do not repeat the step from the first email."
+        },
+        {
+          "id": "s3",
+          "type": "send",
+          "label": "Getting started tips",
+          "templateId": "",
+          "waitMode": "none",
+          "amount": 0,
+          "unit": "days",
+          "event": "",
+          "trait": "",
+          "value": "",
+          "next": "w2",
+          "timeoutNext": "",
+          "branches": [],
+          "defaultNext": "",
+          "brief": "Three getting started tips for everyone. Do not repeat the step from the first email."
+        },
+        {
+          "id": "w2",
+          "type": "wait",
+          "label": "First project within three days",
+          "templateId": "",
+          "waitMode": "event",
+          "amount": 3,
+          "unit": "days",
+          "event": "project.created",
+          "trait": "",
+          "value": "",
+          "next": "x1",
+          "timeoutNext": "s4",
+          "branches": [],
+          "defaultNext": "",
+          "brief": ""
+        },
+        {
+          "id": "s4",
+          "type": "send",
+          "label": "First project reminder",
+          "templateId": "",
+          "waitMode": "none",
+          "amount": 0,
+          "unit": "days",
+          "event": "",
+          "trait": "",
+          "value": "",
+          "next": "x1",
+          "timeoutNext": "",
+          "branches": [],
+          "defaultNext": "",
+          "brief": "Follow up with a ready to use project template: one link, nothing more."
+        },
+        {
+          "id": "x1",
+          "type": "exit",
+          "label": "End",
+          "templateId": "",
+          "waitMode": "none",
+          "amount": 0,
+          "unit": "days",
+          "event": "",
+          "trait": "",
+          "value": "",
+          "next": "",
+          "timeoutNext": "",
+          "branches": [],
+          "defaultNext": "",
+          "brief": ""
+        }
+      ],
+      "missingTemplates": [
+        "A welcome email (transactional).",
+        "A tips email that talks about the person's company.",
+        "A getting started email, without the company.",
+        "A reminder to create a first project."
+      ]
+    }
+  }
+}
