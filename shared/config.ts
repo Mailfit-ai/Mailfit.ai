@@ -19,3 +19,4 @@ export * from "./config/graph.js";
 export * from "./config/api.js";
 export * from "./config/demo.js";
 export * from "./config/deploy.js";
+export * from "./config/commerce.js";

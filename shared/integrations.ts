@@ -619,6 +619,25 @@ export const SOURCES: SourceSpec[] = [
     kind: "source",
     fields: [{ key: "content", type: "file", required: true }],
   },
+  // ---------- E-commerce sources (unverified: written from the documentation, never tried on a real store) ----------
+  // Shopify: app created by the merchant in the Dev Dashboard (client ID and secret), or shpat_
+  // token of an app created in the admin before 2026 (shopify.dev, read on 22/12/2026).
+  {
+    id: "shopify",
+    kind: "source",
+    unverified: true,
+    commerce: true,
+    links: {
+      key: "https://dev.shopify.com/dashboard",
+      docs: "https://shopify.dev/docs/apps/build/dev-dashboard/get-api-access-tokens",
+      setup: "https://shopify.dev/docs/apps/launch/protected-customer-data",
+    },
+    fields: [
+      { key: "shop", type: "text", required: true, pattern: "^(https://)?[A-Za-z0-9][A-Za-z0-9-]{0,99}\\.myshopify\\.com/?$", destination: true },
+      { key: "clientId", type: "text", required: false, pattern: "^[A-Za-z0-9_-]{0,100}$" },
+      { key: "clientSecret", type: "secret", required: true },
+    ],
+  },
   {
     id: "example_source",
     kind: "source",
