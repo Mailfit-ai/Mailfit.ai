@@ -72,6 +72,7 @@ The registry of integrations and their capabilities is `shared/integrations.ts`;
 6. `server/ai/`: the AI provider (any OpenAI-compatible service, Anthropic, OpenRouter, `claude -p` or recorded
    replies) and its prompts.
 7. `server/render/`, `server/sending/`: email rendering and checks, then sending by campaign or one by one.
+8. `server/api/`, `server/mcp/`: the public REST API under `/v1` (with an OpenAPI document) and an MCP server.
 9. `web/src/`: the React interface (Vite, Tailwind, shadcn components), texts in `web/src/i18n/`.
 10. `tests/`: Vitest suites; `scripts/e2e.ts` drives a headless Chrome through the whole flow.
 
