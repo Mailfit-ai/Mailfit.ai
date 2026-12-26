@@ -93,3 +93,23 @@ export const INTEREST = {
   posthogEvent: "integration_interest",
   timeoutMs: 5000,
 } as const;
+
+// Screen reserved for the product team: "à venir" (upcoming) integration requests and free requests.
+// ADMIN_EMAILS (list of addresses, commas) opens the screen; empty = screen closed for everyone.
+export const STAFF = {
+  // Provider of the free requests "Mon outil n'y est pas" (my tool is not listed; text typed by the client).
+  otherProvider: "other",
+  otherMaxChars: 80,
+  otherMinChars: 2,
+  // Daily summary of requests by email (INTEREST_DIGEST_TO empty: nothing goes out). Send hour in UTC.
+  digestHourUtc: 7,
+  digestPollMs: 15 * 60_000,
+  // Rows at most in the CSV export and on the screen.
+  maxRows: 5000,
+  // Prefixes that turn a cell into a formula in a spreadsheet: neutralized with an apostrophe.
+  csvFormulaPrefixes: ["=", "+", "-", "@", "\t", "\r"],
+  // Address of the screen (under the app) and of its API.
+  screenPath: (app: string) => `${app}/demandes`,
+  api: "/api/admin/interests",
+  csvName: "demandes-integrations.csv",
+} as const;

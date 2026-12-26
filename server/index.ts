@@ -11,6 +11,8 @@ import { createBillingRuntime } from "./billing/service.js";
 import { startGraphScheduler } from "./graph/service.js";
 // API and MCP: outgoing webhooks.
 import { startApiWebhooks } from "./api/webhooks.js";
+// Daily summary of integration requests (inactive without INTEREST_DIGEST_TO).
+import { startInterestDigest } from "./interest/staff.js";
 
 const services = await openServices({
 });
@@ -40,6 +42,7 @@ startConnectionSync(services);
 startGraphScheduler(services);
 // API and MCP: events collected and delivered to the clients' webhooks.
 startApiWebhooks(services);
+if (editionAllows("staffBackOffice")) startInterestDigest(services);
 if (ai.mode === "none") console.warn("AI: none set up yet. Choose one in Settings > AI and enrichment, or set AI_MODE (docs/ai-providers.md).");
 // Listens on 127.0.0.1 by default (HOST: 0.0.0.0 in a container, behind its proxy).
 // API_PORT: second local instance (QA, screenshots) next to the development servers.

@@ -16,6 +16,7 @@ import { BrandScreen } from "./screens/brand";
 import { MemoryScreen } from "./screens/memory";
 import { SettingsScreen } from "./screens/settings";
 import { ErrorBoundary, FullPageLoader, NotFoundScreen } from "./screens/system";
+import { StaffInterestsScreen } from "./screens/staff";
 
 export function App() {
   const { theme } = useTheme();
@@ -76,11 +77,18 @@ function AppRoutes({ path }: { path: string }) {
   if (path === PATHS.contactDetail) return <ContactDetailScreen />;
   if (path === PATHS.brand) return <BrandScreen />;
   if (path === PATHS.memory) return <MemoryScreen />;
+  // Reserved for the product team; for a client, the page does not exist.
+  if (path === PATHS.staffInterests) return <StaffGate />;
   // /app/reglages alone: the column of sections (a phone), the first section beside it (a computer).
   if (path === PATHS.settingsHome || path === `${PATHS.settingsHome}/`) return <SettingsScreen tab={null} />;
   const settings = match(`${PATHS.settingsHome}/:tab`, path);
   if (settings) return <SettingsScreen tab={settings.tab} />;
   return <NotFoundScreen inApp />;
+}
+
+function StaffGate() {
+  const { account } = useSession();
+  return account?.staff ? <StaffInterestsScreen /> : <NotFoundScreen inApp />;
 }
 
 // Home: with no newsletter software connected, the two-step welcome; otherwise the list.

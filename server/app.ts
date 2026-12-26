@@ -10,6 +10,7 @@ import { registerPublicRoutes } from "./http/public-routes.js";
 // One routes file per domain (server/<domain>/routes.ts).
 import { registerAccountRoutes } from "./accounts/routes.js";
 import { registerConnectionRoutes } from "./connections/routes.js";
+import { registerInterestRoutes, registerStaffRoutes, staffOnlyFor } from "./interest/routes.js";
 import { registerMediaRoutes } from "./media/routes.js";
 import { registerNewsletterRoutes } from "./newsletters/routes.js";
 import { registerExampleDataRoutes } from "./data/routes.js";
@@ -86,6 +87,9 @@ export function buildApp(s: Services, opts: { logger?: boolean; interfaceDir?: s
   // Versions per axis, single version, per-person send time, journey of each email.
   registerVersionRoutes(route);
   registerBillingRoutes(app, s, route);
+  // Integration requests: the product team's screen. Outside ADMIN_EMAILS (and without a session): "not found".
+  const staffOnly = staffOnlyFor(s);
+  registerStaffRoutes(app, s, staffOnly);
   registerGraphRoutes(route);
   // API keys, then the API and MCP.
   registerApiKeyRoutes(route);

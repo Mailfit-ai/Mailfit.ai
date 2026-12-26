@@ -9,6 +9,7 @@ import {
   ExternalLink,
   FlaskConical,
   Globe,
+  Inbox,
   LogOut,
   Menu,
   Moon,
@@ -181,6 +182,7 @@ function Sidebar() {
         <NavItem to={PATHS.brand} icon={<Palette />} label={N.brand} active={path.startsWith(PATHS.brand)} />
         <NavItem to={PATHS.memory} icon={<Brain />} label={N.memory} active={path.startsWith(PATHS.memory)} />
         <NavItem to={PATHS.settingsHome} icon={<Settings />} label={N.settings} active={path.startsWith(PATHS.settingsHome)} />
+        {account?.staff && <NavItem to={PATHS.staffInterests} icon={<Inbox />} label={t.staff.nav} active={path === PATHS.staffInterests} />}
       </nav>
       <div className="mt-auto grid gap-3 p-3">
         {account?.demo && !account.showcase && (
