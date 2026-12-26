@@ -7,6 +7,7 @@ import {
   Check,
   ChevronsUpDown,
   ExternalLink,
+  FlaskConical,
   Globe,
   LogOut,
   Menu,
@@ -182,6 +183,12 @@ function Sidebar() {
         <NavItem to={PATHS.settingsHome} icon={<Settings />} label={N.settings} active={path.startsWith(PATHS.settingsHome)} />
       </nav>
       <div className="mt-auto grid gap-3 p-3">
+        {account?.demo && !account.showcase && (
+          <p className="flex items-center gap-1.5 px-2 text-[11px] text-muted-foreground" title={t.demo.badgeHint} data-testid="demo-badge">
+            <FlaskConical className="size-3.5 shrink-0" aria-hidden />
+            {t.demo.badge}
+          </p>
+        )}
         {quota && (
           <Tip content={t.billing.unitHint}>
             <Link

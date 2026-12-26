@@ -11,6 +11,8 @@ import { pipedriveSource } from "./sources/pipedrive.js";
 import { mongodbSource } from "./sources/mongodb.js";
 import { csvSource } from "./sources/csv.js";
 import { examplePlatform, exampleSource } from "../data/example.js";
+// Simulators of the demo account.
+import { DEMO_PLATFORMS, DEMO_SOURCES } from "../demo/simulators.js";
 import { isExampleProvider } from "../../shared/integrations.js";
 
 // Implementations of the integrations declared in shared/integrations.ts (same identifier).
