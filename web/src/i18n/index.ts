@@ -18,10 +18,18 @@ type DeepPartial<T> = { [K in keyof T]?: T[K] extends string ? string : T[K] ext
 const dictionaries: Record<Language, () => Promise<Texts>> = {
   fr: () => import("./fr").then((m) => m.fr),
   en: () => import("./en").then((m) => m.en),
+  es: () => import("./es").then((m) => m.es),
+  de: () => import("./de").then((m) => m.de),
+  it: () => import("./it").then((m) => m.it),
+  pt: () => import("./pt").then((m) => m.pt),
 };
 // Texts shared with the server (attribute labels): the French ones are in shared/attributes.ts.
 const sharedTexts: Partial<Record<Language, () => Promise<ServerTexts>>> = {
   en: () => import("../../../shared/i18n/en").then((m) => m.en),
+  es: () => import("../../../shared/i18n/es").then((m) => m.es),
+  de: () => import("../../../shared/i18n/de").then((m) => m.de),
+  it: () => import("../../../shared/i18n/it").then((m) => m.it),
+  pt: () => import("../../../shared/i18n/pt").then((m) => m.pt),
 };
 const regions = import.meta.glob<{ default: DeepPartial<Texts> }>("./regions/*.ts");
 

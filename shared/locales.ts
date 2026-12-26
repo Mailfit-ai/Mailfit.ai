@@ -12,6 +12,10 @@ export const LANGUAGES = {
   // primary: variant chosen when only the language is known ("pt" → pt-BR).
   en: { nativeName: "English", primary: "en-US" },
   fr: { nativeName: "Français", primary: "fr-FR" },
+  es: { nativeName: "Español", primary: "es-ES" },
+  de: { nativeName: "Deutsch", primary: "de-DE" },
+  it: { nativeName: "Italiano", primary: "it-IT" },
+  pt: { nativeName: "Português", primary: "pt-BR" },
 } as const;
 export type Language = keyof typeof LANGUAGES;
 
@@ -20,6 +24,10 @@ export type Language = keyof typeof LANGUAGES;
 export const CATALOG = [
   { code: "en-US", language: "en", region: "US", regionName: "United States" },
   { code: "fr-FR", language: "fr", region: "FR", regionName: "France" },
+  { code: "es-ES", language: "es", region: "ES", regionName: "España" },
+  { code: "de-DE", language: "de", region: "DE", regionName: "Deutschland" },
+  { code: "it-IT", language: "it", region: "IT", regionName: "Italia" },
+  { code: "pt-BR", language: "pt", region: "BR", regionName: "Brasil" },
 ] as const satisfies readonly { code: string; language: Language; region: string; regionName: string }[];
 
 export type LocaleCode = (typeof CATALOG)[number]["code"];
