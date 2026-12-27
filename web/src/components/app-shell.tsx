@@ -43,6 +43,7 @@ import {
   Tip,
 } from "./ui";
 import { Logo } from "./logo";
+import { ExampleDataNotice } from "./example-data";
 import { useLegalHref } from "./legal-links";
 import { api } from "../lib/api";
 import { Link, navigate, PATHS, useLocation } from "../lib/router";
@@ -191,6 +192,7 @@ function Sidebar() {
             {t.demo.badge}
           </p>
         )}
+        <ExampleDataNotice />
         {quota && (
           <Tip content={t.billing.unitHint}>
             <Link
