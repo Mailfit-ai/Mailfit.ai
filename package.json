@@ -27,6 +27,7 @@
     "demo": "tsx scripts/demo.ts",
     "demo:client": "tsx scripts/demo-client.ts",
     "workspace:reset": "tsx scripts/workspace-reset.ts",
+    "provider:try": "tsx scripts/provider-try.ts",
     "deadcode": "knip"
   },
   "dependencies": {

@@ -73,6 +73,15 @@ export const MERGE_SYNTAXES: Record<string, MergeSyntax> = {
     email: "email",
     rename: { first_name: "firstname", language: "hs_language", subscribed_at: "createdate" },
   },
+  // Klaviyo: {{ first_name|default:'' }} (help.klaviyo.com/hc/en-us/articles/115005084927). The
+  // {% if %} block uses Klaviyo's Django syntax: check it before plugging in the connector.
+  klaviyo: {
+    field: "{{ {field} }}",
+    conditional: "{% if {field} %}{lead}{{ {field} }}{% else %}{fallback}{% endif %}",
+    case: "lower",
+    firstName: "first_name",
+    email: "email",
+  },
 };
 
 export const STAT_KEYS = ["sent", "delivered", "opens", "clicks", "unsubscribes", "bounces"] as const;
@@ -170,6 +179,8 @@ type Availability = "available" | "soon" | "beta";
 
 // Release state of a registry entry. closedBeta only makes sense with availability "beta": CLOSED beta, reserved
 // for the organizations in BETA_ORGS (tools that send real emails). Without it, the beta is open to everyone.
+// No tool has been in beta since 22/12/2026 (founder's decision: the whole platform is); the mechanism stays
+// for a future tool, tested on a test entry.
 // unverified: connector written from the documentation, never tried on a real account. Shown NOWHERE
 // (removed from /api/meta); only sent in the connectors' PostHog events ("unverified" property).
 export interface Released {
@@ -490,6 +501,45 @@ export const PLATFORMS: PlatformSpec[] = [
         scheduling: "ours",
         rateLimit: { source: "documented", perSecond: 10 },
         webhook: "svix",
+      },
+    },
+  },
+  {
+    id: "klaviyo",
+    kind: "platform",
+    unverified: true,
+    // Klaviyo, revision 2026-07-15 (official OpenAPI specification, read on 22/12/2026): a list created for the
+    // cohort (POST /api/lists, import POST /api/profile-bulk-import-jobs), campaign targeting only this list, estimated
+    // number of recipients (campaign-recipient-estimation-jobs) checked again before POST /api/campaign-send-jobs. Test:
+    // POST /api/template-preview-send-jobs (the template, not the subject). Unsubscribe: {% unsubscribe_link %} gives
+    // the address only (help.klaviyo.com/hc/en-us/articles/115006054267); {% unsubscribe_url %} does not exist.
+    // Klaviyo itself drops unsubscribed and suppressed profiles at send time.
+    links: { key: "https://www.klaviyo.com/settings/account/api-keys", docs: "https://developers.klaviyo.com/en/docs/authenticate_" },
+    fields: [
+      { key: "apiKey", type: "secret", required: true },
+      // The newsletter's subscriber list (otherwise: all profiles of the account).
+      { key: "listId", type: "text", required: false, pattern: "^[A-Za-z0-9]{0,12}$" },
+    ],
+    capabilities: {
+      readAudience: "yes",
+      readUnsubscribed: true,
+      pastCampaigns: "html",
+      send: "campaigns",
+      sendTest: true,
+      stats: ["sent", "delivered", "opens", "clicks", "unsubscribes", "bounces"],
+      delivery: {
+        audience: "provider",
+        unsubscribe: "providerTag",
+        unsubscribeTag: "{% unsubscribe_link %}",
+        bounces: "provider",
+        senders: "none",
+        replyTo: "separate",
+        mergeTags: "klaviyo",
+        images: "ours",
+        tracking: "stats",
+        scheduling: "ours",
+        rateLimit: { source: "provider" },
+        webhook: "none",
       },
     },
   },

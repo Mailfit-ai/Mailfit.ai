@@ -200,6 +200,44 @@ export const PROVIDERS = {
   },
   pipedrive: { pageSize: 500, defaultHost: "https://api.pipedrive.com" },
   mongodb: { batchSize: 1000, maxDocs: 500_000 },
+  // ---------- Never tried on a real account (unverified): campaign connectors written from the documentation, without a test on a real account ----------
+  // Klaviyo (developers.klaviyo.com, OpenAPI specification of revision 2026-07-15, read on 2026-12-22). Pinned
+  // revision: 2026-10-15 changes the shape of campaigns ("omnichannel" model). A state missing from the table stays
+  // uncertain ("Cancelled...", "Queued without Recipients", "Unknown").
+  klaviyo: {
+    apiBase: "https://a.klaviyo.com",
+    revision: "2026-07-15",
+    mediaType: "application/vnd.api+json",
+    profilesPage: 100,
+    // Bulk import: 10,000 profiles at most per request.
+    importBatch: 10_000,
+    pastCampaigns: 3,
+    // Reads: 10 per second at most on most of the routes used.
+    readPaceMs: 110,
+    campaignStates: {
+      Draft: "draft",
+      Scheduled: "scheduled",
+      "Preparing to schedule": "scheduled",
+      "Preparing to send": "sending",
+      "Adding Recipients": "sending",
+      Sending: "sending",
+      "Sending Segments": "sending",
+      Sent: "sent",
+      "Variations Sent": "sent",
+    } as Record<string, CampaignState>,
+  },
+} as const;
+
+// Campaign mode, never tried on a real account (unverified): check of the target at the provider just before the send order. The number of
+// recipients read back there must not exceed the number we expect (the cohort size) plus this
+// margin: otherwise, no send. Zero margin by default: the target is a list or segment created for this one
+// cohort only, it cannot be larger.
+export const TARGET_CHECK = {
+  extraAllowed: 0,
+  extraShare: 0,
+  // Asynchronous jobs at the provider (import, estimate): read again at most this many times, with this wait.
+  jobPolls: 10,
+  jobPollMs: 3000,
 } as const;
 
 // Unsubscribe link managed by the provider, in campaign mode (tag replaced at send time).
