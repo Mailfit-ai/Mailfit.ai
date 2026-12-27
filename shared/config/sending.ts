@@ -226,6 +226,20 @@ export const PROVIDERS = {
       "Variations Sent": "sent",
     } as Record<string, CampaignState>,
   },
+  // ActiveCampaign API v3 (developers.activecampaign.com, read on 2026-12-22). Numeric status: 0 draft,
+  // 1 scheduled, 2 sending, 5 completed, 7 under review at ActiveCampaign (goes out afterwards). 3 (paused), 4 (stopped),
+  // 6 (disabled): uncertain.
+  activecampaign: {
+    apiPath: "/api/3",
+    contactsPage: 100,
+    // Bulk import: 250 contacts at most per request, 100 requests per minute.
+    importBatch: 250,
+    importPaceMs: 650,
+    // 5 requests per second per account.
+    readPaceMs: 220,
+    pastCampaigns: 3,
+    campaignStates: { "0": "draft", "1": "scheduled", "2": "sending", "5": "sent", "7": "scheduled" } as Record<string, CampaignState>,
+  },
 } as const;
 
 // Campaign mode, never tried on a real account (unverified): check of the target at the provider just before the send order. The number of

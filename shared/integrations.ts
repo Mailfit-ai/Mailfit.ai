@@ -577,6 +577,48 @@ export const PLATFORMS: PlatformSpec[] = [
     },
   },
   {
+    id: "activecampaign",
+    kind: "platform",
+    unverified: true,
+    // ActiveCampaign API v3 (developers.activecampaign.com, read on 22/12/2026): a list created for the cohort
+    // (POST /lists, import POST /import/bulk_import which never subscribes an unsubscribed contact), campaign (POST /campaign,
+    // PUT /campaigns/{id}/edit listIds, message POST /messages and /campaignMessages), active subscribers of the list
+    // checked again (contacts?listid=&status=1) before PUT /campaigns/{id}/enable. Test: POST /campaigns/test-send.
+    // %UNSUBSCRIBELINK% tag (ActiveCampaign help, read in excerpts: the page refuses automated reads).
+    links: { docs: "https://developers.activecampaign.com/reference/authentication" },
+    fields: [
+      // The account's API address (Settings, Developer): https://<account>.api-us1.com.
+      { key: "apiUrl", type: "text", required: true, pattern: "^https://[A-Za-z0-9-]{1,63}\\.api-us1\\.com/?$", destination: true },
+      { key: "apiKey", type: "secret", required: true },
+      // The newsletter's subscriber list: required (subscription status is read per list).
+      { key: "listId", type: "text", required: true, pattern: "^\\d{1,12}$" },
+      // Footer postal address (ActiveCampaign identifier), if the account has several.
+      { key: "addressId", type: "text", required: false, pattern: "^\\d{0,12}$", advanced: true },
+    ],
+    capabilities: {
+      readAudience: "yes",
+      readUnsubscribed: true,
+      pastCampaigns: "html",
+      send: "campaigns",
+      sendTest: true,
+      stats: ["sent", "opens", "clicks", "unsubscribes", "bounces"],
+      delivery: {
+        audience: "provider",
+        unsubscribe: "providerTag",
+        unsubscribeTag: "%UNSUBSCRIBELINK%",
+        bounces: "provider",
+        senders: "none",
+        replyTo: "separate",
+        mergeTags: "ours",
+        images: "ours",
+        tracking: "stats",
+        scheduling: "ours",
+        rateLimit: { source: "provider" },
+        webhook: "none",
+      },
+    },
+  },
+  {
     id: "example",
     kind: "platform",
     example: true,
