@@ -240,6 +240,21 @@ export const PROVIDERS = {
     pastCampaigns: 3,
     campaignStates: { "0": "draft", "1": "scheduled", "2": "sending", "5": "sent", "7": "scheduled" } as Record<string, CampaignState>,
   },
+  // Customer.io (docs.customer.io/integrations/api, read on 2026-12-22): one-off sends ("newsletters") of the App API,
+  // manual segment filled by the Track API. State: only "drafted" is documented; a send date (sent_at) means
+  // "sent"; everything else is uncertain.
+  customerio: {
+    app: { us: "https://api.customer.io", eu: "https://api-eu.customer.io" } as Record<string, string>,
+    track: { us: "https://track.customer.io", eu: "https://track-eu.customer.io" } as Record<string, string>,
+    regions: ["us", "eu"],
+    peoplePage: 1000,
+    attributesBatch: 100,
+    segmentAddBatch: 1000,
+    // App API: 10 requests per second.
+    readPaceMs: 110,
+    pastCampaigns: 3,
+    campaignStates: { drafted: "draft" } as Record<string, CampaignState>,
+  },
 } as const;
 
 // Campaign mode, never tried on a real account (unverified): check of the target at the provider just before the send order. The number of

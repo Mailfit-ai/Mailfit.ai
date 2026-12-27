@@ -544,6 +544,49 @@ export const PLATFORMS: PlatformSpec[] = [
     },
   },
   {
+    id: "customerio",
+    kind: "platform",
+    unverified: true,
+    // Customer.io (docs.customer.io/integrations/api, read on 22/12/2026): one-off send created and sent through the App API
+    // (POST /v1/newsletters, POST /v1/newsletters/{id}/send), targeting a manual segment created for the cohort
+    // (POST /v1/segments) and filled through the Track API (add_customers, by email). The transactional API is ruled out:
+    // forbidden for marketing, and it writes to unsubscribed people by default. No documented test send for a
+    // one-off send. Unsubscribe: {% unsubscribe_url %} (docs.customer.io/messaging/channels/subscriptions/overview).
+    links: { docs: "https://docs.customer.io/accounts/settings/managing-credentials/" },
+    fields: [
+      // App API key (reading, segments, one-off sends).
+      { key: "appApiKey", type: "secret", required: true },
+      // Site identifier and Track API key (adding to the manual segment).
+      { key: "siteId", type: "secret", required: true },
+      { key: "trackApiKey", type: "secret", required: true },
+      { key: "region", type: "select", required: true, default: "us", options: ["us", "eu"], destination: true },
+      // Segment of the newsletter's subscribers (otherwise: all people who have an email).
+      { key: "segmentId", type: "text", required: false, pattern: "^\\d{0,12}$" },
+    ],
+    capabilities: {
+      readAudience: "yes",
+      readUnsubscribed: true,
+      pastCampaigns: "html",
+      send: "campaigns",
+      sendTest: false,
+      stats: ["sent", "delivered", "opens", "clicks", "unsubscribes", "bounces"],
+      delivery: {
+        audience: "provider",
+        unsubscribe: "providerTag",
+        unsubscribeTag: "{% unsubscribe_url %}",
+        bounces: "provider",
+        senders: "none",
+        replyTo: "sameAsFrom",
+        mergeTags: "ours",
+        images: "ours",
+        tracking: "stats",
+        scheduling: "ours",
+        rateLimit: { source: "provider" },
+        webhook: "none",
+      },
+    },
+  },
+  {
     id: "loops",
     kind: "platform",
     // Loops stays "bientôt" (soon): no connector is possible today (loops.so/docs, openapi.json 1.29.0, read on

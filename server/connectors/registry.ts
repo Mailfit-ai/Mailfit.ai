@@ -7,6 +7,7 @@ import { resendPlatform } from "./platforms/resend.js";
 // Campaign connectors written from the documentation, never tried on a real account (unverified).
 import { klaviyoPlatform } from "./platforms/klaviyo.js";
 import { activecampaignPlatform } from "./platforms/activecampaign.js";
+import { customerioPlatform } from "./platforms/customerio.js";
 import { stripeSource } from "./sources/stripe.js";
 import { posthogSource } from "./sources/posthog.js";
 import { hubspotCrmSource } from "./sources/hubspot-crm.js";
@@ -34,6 +35,7 @@ export const PLATFORM_CONNECTORS: PlatformConnector[] = [
   // Campaigns (unverified).
   klaviyoPlatform,
   activecampaignPlatform,
+  customerioPlatform,
 ];
 export const SOURCE_CONNECTORS: SourceConnector[] = [stripeSource, posthogSource, hubspotCrmSource, pipedriveSource, mongodbSource, csvSource, exampleSource];
 // E-commerce sources (unverified), added separately to keep merges simple.

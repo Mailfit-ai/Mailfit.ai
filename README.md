@@ -59,6 +59,7 @@ per contact.
 | HubSpot Marketing | drafts to review and send in HubSpot |
 | Amazon SES | one email per contact |
 | Resend | one email per contact |
+| Klaviyo, Customer.io, ActiveCampaign | campaigns |
 
 Data sources, which add what Mailfit knows about each contact:
 
