@@ -10,6 +10,10 @@ import { hubspotCrmSource } from "./sources/hubspot-crm.js";
 import { pipedriveSource } from "./sources/pipedrive.js";
 import { mongodbSource } from "./sources/mongodb.js";
 import { csvSource } from "./sources/csv.js";
+// E-commerce sources (unverified).
+import { shopifySource } from "./sources/shopify.js";
+import { woocommerceSource } from "./sources/woocommerce.js";
+import { prestashopSource } from "./sources/prestashop.js";
 import { examplePlatform, exampleSource } from "../data/example.js";
 // Simulators of the demo account.
 import { DEMO_PLATFORMS, DEMO_SOURCES } from "../demo/simulators.js";
@@ -26,6 +30,8 @@ export const PLATFORM_CONNECTORS: PlatformConnector[] = [
   examplePlatform,
 ];
 export const SOURCE_CONNECTORS: SourceConnector[] = [stripeSource, posthogSource, hubspotCrmSource, pipedriveSource, mongodbSource, csvSource, exampleSource];
+// E-commerce sources (unverified), added separately to keep merges simple.
+SOURCE_CONNECTORS.push(shopifySource, woocommerceSource, prestashopSource);
 
 // Workspace that calls the connector (Ctx): its steps go to PostHog with the organization and the workspace.
 type Caller = {

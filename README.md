@@ -60,6 +60,11 @@ per contact.
 | Amazon SES | one email per contact |
 | Resend | one email per contact |
 
+Data sources, which add what Mailfit knows about each contact:
+
+Stripe, PostHog, HubSpot CRM, Pipedrive, MongoDB, CSV import, Shopify, WooCommerce and PrestaShop. The three
+e-commerce connectors were written from each provider's documentation and have not been tried on a real shop yet.
+
 The registry of integrations and their capabilities is `shared/integrations.ts`; the interface adapts to it.
 
 ## Architecture in ten lines

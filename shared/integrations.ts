@@ -652,6 +652,19 @@ export const SOURCES: SourceSpec[] = [
       { key: "consentMetaKey", type: "text", required: false, pattern: "^[A-Za-z0-9_.:-]{0,100}$", advanced: true },
     ],
   },
+  // PrestaShop: web service key, "Voir" (View) permission only (devdocs.prestashop-project.org/9/webservice).
+  {
+    id: "prestashop",
+    kind: "source",
+    unverified: true,
+    commerce: true,
+    links: { docs: "https://devdocs.prestashop-project.org/9/webservice/tutorials/creating-access/" },
+    fields: [
+      { key: "url", type: "text", required: true, pattern: "^https?://[^\\s]{3,300}$", destination: true },
+      { key: "apiKey", type: "secret", required: true },
+    ],
+  },
+  // ---------- E-commerce sources: end ----------
   {
     id: "example_source",
     kind: "source",
