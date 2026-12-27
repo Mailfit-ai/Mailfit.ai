@@ -504,6 +504,51 @@ export const PLATFORMS: PlatformSpec[] = [
       },
     },
   },
+  // ---------- Written from the documentation, never tried on a real account (unverified) ----------
+  {
+    id: "postmark",
+    kind: "platform",
+    unverified: true,
+    // Postmark (postmarkapp.com/developer, read on 22/12/2026): POST /email with the server token
+    // (X-Postmark-Server-Token), "broadcast" message stream for a newsletter, batch of 500 at most
+    // (POST /email/batch, not used: the engine sends one message at a time). No idempotency key.
+    // Webhooks Delivery, Bounce, SpamComplaint, Open, Click, SubscriptionChange, WITHOUT signature: protected by
+    // username and password in the URL (webhooks-overview). Senders: GET /senders, which requires the
+    // ACCOUNT token (optional here). Throughput: not published (429 if exceeded).
+    links: {
+      key: "https://account.postmarkapp.com/servers",
+      docs: "https://postmarkapp.com/developer/api/email-api",
+      setup: "https://account.postmarkapp.com/signature_domains",
+    },
+    fields: [
+      { key: "serverToken", type: "secret", required: true },
+      { key: "messageStream", type: "text", required: false, default: "broadcast", pattern: "^([A-Za-z][A-Za-z0-9_-]{0,29})?$" },
+      { key: "accountToken", type: "secret", required: false, advanced: true },
+      { key: "maxPerSecond", type: "number", required: false, pattern: "^\\d{0,5}$", advanced: true },
+    ],
+    capabilities: {
+      readAudience: "no",
+      readUnsubscribed: false,
+      pastCampaigns: "no",
+      send: "direct",
+      sendTest: true,
+      stats: [],
+      delivery: {
+        audience: "ours",
+        unsubscribe: "ours",
+        bounces: "webhook",
+        senders: "read",
+        replyTo: "separate",
+        mergeTags: "ours",
+        images: "ours",
+        tracking: "webhook",
+        trackingNeedsSetting: true,
+        scheduling: "ours",
+        rateLimit: { source: "provider" },
+        webhook: "basic",
+      },
+    },
+  },
   {
     id: "klaviyo",
     kind: "platform",

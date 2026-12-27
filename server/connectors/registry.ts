@@ -4,6 +4,8 @@ import { mailchimpPlatform } from "./platforms/mailchimp.js";
 import { hubspotPlatform } from "./platforms/hubspot.js";
 import { sesPlatform } from "./platforms/ses.js";
 import { resendPlatform } from "./platforms/resend.js";
+// Direct send written from the documentation, never tried on a real account (shared/integrations.ts, unverified).
+import { postmarkPlatform } from "./platforms/postmark.js";
 // Campaign connectors written from the documentation, never tried on a real account (unverified).
 import { klaviyoPlatform } from "./platforms/klaviyo.js";
 import { activecampaignPlatform } from "./platforms/activecampaign.js";
@@ -32,6 +34,8 @@ export const PLATFORM_CONNECTORS: PlatformConnector[] = [
   sesPlatform,
   resendPlatform,
   examplePlatform,
+  // Direct send (unverified).
+  postmarkPlatform,
   // Campaigns (unverified).
   klaviyoPlatform,
   activecampaignPlatform,
