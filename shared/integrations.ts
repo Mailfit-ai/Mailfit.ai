@@ -588,6 +588,51 @@ export const PLATFORMS: PlatformSpec[] = [
       },
     },
   },
+  // Expected capabilities based on each provider's public documentation; to check again when plugging in the connector
+  // (moving to "available" = removing availability and writing the connector).
+  {
+    id: "sendgrid",
+    kind: "platform",
+    unverified: true,
+    // SendGrid (twilio.com/docs/sendgrid, read on 22/12/2026): POST /v3/mail/send (202 Accepted, header
+    // X-Message-ID), 1,000 personalizations at most per call (only one used here). No idempotency key.
+    // Region: api.sendgrid.com, or api.eu.sendgrid.com for a European subuser. Permissions read by GET /v3/scopes
+    // (mail.send). Senders: GET /v3/verified_senders and GET /v3/whitelabel/domains. Signed event webhook
+    // (ECDSA, X-Twilio-Email-Event-Webhook-Signature and -Timestamp): the public key is pasted on our side.
+    // Throughput of /mail/send: not published (429 if exceeded).
+    links: {
+      key: "https://app.sendgrid.com/settings/api_keys",
+      docs: "https://www.twilio.com/docs/sendgrid/api-reference/mail-send/mail-send",
+      setup: "https://app.sendgrid.com/settings/mail_settings/webhook_settings",
+    },
+    fields: [
+      { key: "apiKey", type: "secret", required: true },
+      { key: "region", type: "select", required: false, default: "global", options: ["global", "eu"], destination: true, advanced: true },
+      { key: "maxPerSecond", type: "number", required: false, pattern: "^\\d{0,5}$", advanced: true },
+    ],
+    capabilities: {
+      readAudience: "no",
+      readUnsubscribed: false,
+      pastCampaigns: "no",
+      send: "direct",
+      sendTest: true,
+      stats: [],
+      delivery: {
+        audience: "ours",
+        unsubscribe: "ours",
+        bounces: "webhook",
+        senders: "read",
+        replyTo: "separate",
+        mergeTags: "ours",
+        images: "ours",
+        tracking: "webhook",
+        trackingNeedsSetting: true,
+        scheduling: "ours",
+        rateLimit: { source: "provider" },
+        webhook: "ecdsa",
+      },
+    },
+  },
   {
     id: "customerio",
     kind: "platform",
