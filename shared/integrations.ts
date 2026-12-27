@@ -638,6 +638,20 @@ export const SOURCES: SourceSpec[] = [
       { key: "clientSecret", type: "secret", required: true },
     ],
   },
+  // WooCommerce: REST API key and secret, read-only (woocommerce.github.io/woocommerce-rest-api-docs).
+  {
+    id: "woocommerce",
+    kind: "source",
+    unverified: true,
+    commerce: true,
+    links: { docs: "https://woocommerce.com/document/woocommerce-rest-api/" },
+    fields: [
+      { key: "url", type: "text", required: true, pattern: "^https?://[^\\s]{3,300}$", destination: true },
+      { key: "consumerKey", type: "secret", required: true },
+      { key: "consumerSecret", type: "secret", required: true },
+      { key: "consentMetaKey", type: "text", required: false, pattern: "^[A-Za-z0-9_.:-]{0,100}$", advanced: true },
+    ],
+  },
   {
     id: "example_source",
     kind: "source",
