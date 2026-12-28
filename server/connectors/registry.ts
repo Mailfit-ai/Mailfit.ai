@@ -26,6 +26,8 @@ import { prestashopSource } from "./sources/prestashop.js";
 import { examplePlatform, exampleSource } from "../data/example.js";
 // Simulators of the demo account.
 import { DEMO_PLATFORMS, DEMO_SOURCES } from "../demo/simulators.js";
+// Measurement of each connector's steps (PostHog), when the call comes from a workspace.
+import { instrumentPlatform, instrumentSource } from "../analytics/connectors.js";
 import { isExampleProvider } from "../../shared/integrations.js";
 
 // Implementations of the integrations declared in shared/integrations.ts (same identifier).

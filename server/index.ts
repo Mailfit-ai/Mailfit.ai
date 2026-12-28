@@ -13,8 +13,17 @@ import { startGraphScheduler } from "./graph/service.js";
 import { startApiWebhooks } from "./api/webhooks.js";
 // Daily summary of integration requests (inactive without INTEREST_DIGEST_TO).
 import { startInterestDigest } from "./interest/staff.js";
+// Audience analytics (PostHog): nothing without POSTHOG_KEY.
+import { startAnalytics, stopAnalytics } from "./analytics/index.js";
 
 const services = await openServices({
+  // Before everything else: Fastify's log and the first errors benefit from it.
+  onDb: (db, { analytics }) => {
+    if (analytics) {
+      const on = startAnalytics({ ...analytics, db });
+      console.log(on ? `Analytics: PostHog (${analytics.host}, ${analytics.environment})` : "Analytics: off (key refused)");
+    } else console.log("Analytics: off (no POSTHOG_KEY)");
+  },
 });
 const { db, runtime, ai, mail, enrich } = services;
 
@@ -52,6 +61,8 @@ console.log(`${PRODUCT.name}: listening on http://${runtime.host}:${apiPort} (ed
 
 const stop = async () => {
   await app.close();
+  // PostHog queue flushed (at most ANALYTICS.shutdownMs) before closing the database.
+  await stopAnalytics();
   db.$client.close();
   process.exit(0);
 };

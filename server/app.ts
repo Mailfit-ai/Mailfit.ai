@@ -2,6 +2,9 @@ import Fastify, { type FastifyInstance } from "fastify";
 import { ANALYTICS, LIMITS } from "../shared/config.js";
 import { redactUrl } from "../shared/analytics.js";
 import type { Services } from "./context.js";
+// Audience analytics (PostHog): request context, product events, errors, logs.
+import { analyticsEnabled, logStream } from "./analytics/index.js";
+import { registerAnalytics } from "./analytics/http.js";
 // What every request goes through, Better Auth, the request context, routes without a session.
 import { registerHttpHooks } from "./http/hooks.js";
 import { registerAuthRoutes } from "./auth/routes.js";
@@ -49,6 +52,7 @@ export function buildApp(s: Services, opts: { logger?: boolean; interfaceDir?: s
               remoteAddress: req.ip,
             }),
           },
+          ...(analyticsEnabled() ? { stream: logStream() } : {}),
         }
       : false,
     // Low limit by default; the import routes raise it one by one.
@@ -56,6 +60,8 @@ export function buildApp(s: Services, opts: { logger?: boolean; interfaceDir?: s
     // Client IP address: the one of the connection, except behind a declared proxy (TRUST_PROXY).
     trustProxy: s.runtime.trustProxy === false ? false : s.runtime.trustProxy,
   });
+  // Audience analytics: before any other hook (the request and its tasks inherit its context).
+  registerAnalytics(app, s);
   // List of registered routes (the isolation test tries them all, one by one).
   const routeList: { method: string; url: string }[] = [];
   app.addHook("onRoute", (r) => {
