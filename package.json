@@ -28,6 +28,7 @@
     "demo": "tsx scripts/demo.ts",
     "demo:client": "tsx scripts/demo-client.ts",
     "workspace:reset": "tsx scripts/workspace-reset.ts",
+    "logos:sync": "tsx scripts/logos-sync.ts",
     "provider:try": "tsx scripts/provider-try.ts",
     "enrich:try": "tsx scripts/enrich-try.ts",
     "deadcode": "knip"
