@@ -4,6 +4,7 @@ import { SessionProvider, useSession, useTheme } from "./lib/session";
 import { match, navigate, PATHS, useLocation } from "./lib/router";
 import { api } from "./lib/api";
 import { AppShell } from "./components/app-shell";
+import { PaidFeature } from "./components/paid-feature";
 import { ForgotScreen, InvitationScreen, LoginScreen, ResetScreen, SignupScreen } from "./screens/auth";
 import { OnboardingScreen } from "./screens/onboarding";
 import { ArrivalScreen } from "./screens/arrival";
@@ -84,6 +85,13 @@ function AppRoutes({ path }: { path: string }) {
   const settings = match(`${PATHS.settingsHome}/:tab`, path);
   if (settings) return <SettingsScreen tab={settings.tab} />;
   return <NotFoundScreen inApp />;
+}
+
+// Workflows and transactional emails: in the paid plans (FEATURES.automation).
+function AutomationGate({ children }: { children: React.ReactNode }) {
+  const { account } = useSession();
+  if (!account) return null;
+  return account.features?.includes("automation") ? <>{children}</> : <PaidFeature />;
 }
 
 function StaffGate() {

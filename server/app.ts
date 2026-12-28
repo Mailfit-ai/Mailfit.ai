@@ -103,6 +103,8 @@ export function buildApp(s: Services, opts: { logger?: boolean; interfaceDir?: s
   registerGraphRoutes(route);
   // API keys, then the API and MCP.
   registerApiKeyRoutes(route);
+  // Workflows and transactional emails ("automation" feature, server/automation).
+  registerAutomationRoutes(route);
   const apiRuntime = createApiRuntime(s);
   registerApi(app, s, apiRuntime);
   registerMcp(app, s, apiRuntime);

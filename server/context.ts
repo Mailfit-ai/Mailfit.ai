@@ -12,6 +12,7 @@ import type { MediaStorage } from "./media/storage.js";
 import type { ProductMail } from "./mail/product.js";
 import type { BillingRuntime } from "./billing/service.js";
 import type { EnrichRuntime } from "./enrich/service.js";
+import type { FlagEvaluator } from "./accounts/features.js";
 
 // What exists once for the whole server.
 export interface Services {
@@ -31,6 +32,8 @@ export interface Services {
   billing?: BillingRuntime | null;
   // Enrichment of contacts by their company (server/enrich; absent: simulated outside production).
   enrich?: EnrichRuntime;
+  // Restricted features: flag evaluation replaced (tests). Absent: PostHog (server/accounts/features.ts).
+  flags?: FlagEvaluator;
 }
 
 export interface WorkspaceInfo {
