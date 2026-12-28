@@ -60,6 +60,10 @@ per contact.
 | Amazon SES | one email per contact |
 | Resend | one email per contact |
 | Klaviyo, Customer.io, ActiveCampaign | campaigns |
+| Postmark, SendGrid, Mailgun, Mailjet | one email per contact |
+
+The connectors for Klaviyo, Customer.io, ActiveCampaign, Postmark, SendGrid, Mailgun and Mailjet were written
+from each provider's documentation and have not been tried on a real account yet.
 
 Data sources, which add what Mailfit knows about each contact:
 

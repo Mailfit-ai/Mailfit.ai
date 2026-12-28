@@ -19,6 +19,7 @@ export const SEND = {
     postmark: 10,
     sendgrid: 10,
     mailgun: 20,
+    mailjet: 5,
   },
   // Test sends per organization per rolling hour (each one is logged: who, when, to whom).
   testsPerHourPerOrg: 30,
@@ -200,6 +201,7 @@ export const PROVIDERS = {
   postmark: { apiBase: "https://api.postmarkapp.com", sendersPage: 500 },
   sendgrid: { apiBases: { global: "https://api.sendgrid.com", eu: "https://api.eu.sendgrid.com" } as Record<string, string>, sendScope: "mail.send" },
   mailgun: { apiBases: { us: "https://api.mailgun.net", eu: "https://api.eu.mailgun.net" } as Record<string, string>, domainsPage: 1000 },
+  mailjet: { apiBase: "https://api.mailjet.com", campaignPrefix: `${PRODUCT.slug}-` },
   stripe: { apiBase: "https://api.stripe.com/v1", pageSize: 100 },
   posthog: {
     defaultHost: "https://eu.posthog.com",

@@ -678,6 +678,49 @@ export const PLATFORMS: PlatformSpec[] = [
     },
   },
   {
+    id: "mailjet",
+    kind: "platform",
+    unverified: true,
+    // Mailjet (dev.mailjet.com, read on 22/12/2026): POST /v3.1/send, basic authentication (API key, secret
+    // key), 50 messages at most per call (only one here). No idempotency key, but CustomCampaign with
+    // DeduplicateCampaign: a contact receives a message from the same campaign only once (safeguard on top of the
+    // engine). Senders: GET /v3/REST/sender (Status Active), domains: GET /v3/REST/dns. Throughput: not published.
+    // Webhooks (open, click, bounce, spam, blocked, unsub, sent) WITHOUT signature: username and password
+    // in the URL, as Mailjet recommends; single or grouped events (Version 2).
+    links: {
+      key: "https://app.mailjet.com/account/apikeys",
+      docs: "https://dev.mailjet.com/email/guides/send-api-v31/",
+      setup: "https://app.mailjet.com/account/triggers",
+    },
+    fields: [
+      { key: "apiKey", type: "secret", required: true },
+      { key: "secretKey", type: "secret", required: true },
+      { key: "maxPerSecond", type: "number", required: false, pattern: "^\\d{0,5}$", advanced: true },
+    ],
+    capabilities: {
+      readAudience: "no",
+      readUnsubscribed: false,
+      pastCampaigns: "no",
+      send: "direct",
+      sendTest: true,
+      stats: [],
+      delivery: {
+        audience: "ours",
+        unsubscribe: "ours",
+        bounces: "webhook",
+        senders: "read",
+        replyTo: "separate",
+        mergeTags: "ours",
+        images: "ours",
+        tracking: "webhook",
+        trackingNeedsSetting: true,
+        scheduling: "ours",
+        rateLimit: { source: "provider" },
+        webhook: "basic",
+      },
+    },
+  },
+  {
     id: "customerio",
     kind: "platform",
     unverified: true,
