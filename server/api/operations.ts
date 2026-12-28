@@ -4,6 +4,7 @@ import type { Ctx } from "../context.js";
 import { ApiError } from "./http.js";
 import { CONTACT_OPERATIONS } from "./operations/contacts.js";
 import { GRAPH_OPERATIONS } from "./operations/graph.js";
+import { WRITING_OPERATIONS } from "./operations/writing.js";
 import { NEWSLETTER_OPERATIONS } from "./operations/newsletters.js";
 import { SEND_OPERATIONS } from "./operations/send.js";
 import { UNSUBSCRIBE_OPERATIONS } from "./operations/unsubscribes.js";
@@ -62,6 +63,7 @@ export const OPERATIONS: Operation[] = [
   ...ACCOUNT_OPERATIONS,
   ...CONTACT_OPERATIONS,
   ...GRAPH_OPERATIONS,
+  ...WRITING_OPERATIONS,
   ...NEWSLETTER_OPERATIONS,
   ...SEND_OPERATIONS,
   ...UNSUBSCRIBE_OPERATIONS,
