@@ -21,3 +21,4 @@ export * from "./config/demo.js";
 export * from "./config/analytics.js";
 export * from "./config/deploy.js";
 export * from "./config/commerce.js";
+export * from "./config/enrich.js";

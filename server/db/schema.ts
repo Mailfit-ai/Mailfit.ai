@@ -20,4 +20,5 @@ export * from "./schema/billing.js";
 export * from "./schema/graph.js";
 export * from "./schema/categories.js";
 export * from "./schema/api.js";
+export * from "./schema/enrich.js";
 export * from "./schema/demo.js";

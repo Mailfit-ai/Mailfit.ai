@@ -15,6 +15,7 @@ import { startApiWebhooks } from "./api/webhooks.js";
 import { startInterestDigest } from "./interest/staff.js";
 // Audience analytics (PostHog): nothing without POSTHOG_KEY.
 import { startAnalytics, stopAnalytics } from "./analytics/index.js";
+import { startEnrichRunner } from "./enrich/runner.js";
 
 const services = await openServices({
   // Before everything else: Fastify's log and the first errors benefit from it.
@@ -29,6 +30,8 @@ const { db, runtime, ai, mail, enrich } = services;
 
 pauseInterruptedSends(db);
 
+// Never the key: only whether the real service is plugged in.
+console.log(`Enrichment: ${enrich?.lookup?.kind === "http" ? "service connected" : enrich?.lookup ? "simulated (no key)" : "closed (no key)"}`);
 // Payment open only with a readable Stripe secret key (never shown). Local edition: never read.
 const stripeEnv = editionAllows("billing") ? readStripeEnv() : null;
 if (stripeEnv?.refused) console.warn(`Payment closed: ${stripeEnv.refused}.`);
@@ -52,6 +55,7 @@ startGraphScheduler(services);
 // API and MCP: events collected and delivered to the clients' webhooks.
 startApiWebhooks(services);
 if (editionAllows("staffBackOffice")) startInterestDigest(services);
+startEnrichRunner(services);
 if (ai.mode === "none") console.warn("AI: none set up yet. Choose one in Settings > AI and enrichment, or set AI_MODE (docs/ai-providers.md).");
 // Listens on 127.0.0.1 by default (HOST: 0.0.0.0 in a container, behind its proxy).
 // API_PORT: second local instance (QA, screenshots) next to the development servers.

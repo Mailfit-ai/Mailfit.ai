@@ -9,6 +9,8 @@ import { createAuth, migrateAuth } from "./auth/auth.js";
 import { localStorage as mediaStorage } from "./media/storage.js";
 import { createMailer, journalFileFor } from "./mail/mailer.js";
 import { ProductMail } from "./mail/product.js";
+// Enrichment of contacts by their company (background jobs, one at a time).
+import { createEnrichRuntime, readEnrichEnv } from "./enrich/service.js";
 import type { Services } from "./context.js";
 
 // The services of a process on the database: the server (server/index.ts) and the showcase builder
@@ -40,7 +42,9 @@ export async function openServices(opts: { onDb?: (db: Db, runtime: Runtime) => 
   const envAi = resolveProvider({ ...env, production: runtime.production, anyAi: editionAllows("anyAiInProduction"), record: process.env.AI_RECORD === "1" });
   // Local edition: the provider chosen in Settings > AI wins over the environment's (server/ai/settings.ts).
   const ai = editionAllows("userAiSettings") ? new SettingsAiProvider(db, env.masterKey, envAi) : envAi;
+  const enrich = createEnrichRuntime(readEnrichEnv(), { production: runtime.production, fetch: globalThis.fetch });
   return {
+    enrich,
     db,
     auth,
     masterKey: env.masterKey,

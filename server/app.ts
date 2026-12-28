@@ -27,6 +27,7 @@ import { registerSubscriberRoutes } from "./subscribers/routes.js";
 import { registerIntelligenceRoutes } from "./intelligence/routes.js";
 import { registerVersionRoutes } from "./versions/routes.js";
 import { registerBillingRoutes } from "./billing/routes.js";
+import { registerEnrichRoutes } from "./enrich/routes.js";
 import { registerGraphRoutes } from "./graph/routes.js";
 // API and MCP: public API /v1, MCP server /mcp, API keys.
 import { createApiRuntime, registerApi, registerApiKeyRoutes } from "./api/plugin.js";
@@ -98,6 +99,7 @@ export function buildApp(s: Services, opts: { logger?: boolean; interfaceDir?: s
   // Integration requests: the product team's screen. Outside ADMIN_EMAILS (and without a session): "not found".
   const staffOnly = staffOnlyFor(s);
   registerStaffRoutes(app, s, staffOnly);
+  registerEnrichRoutes(app, s, route, staffOnly);
   registerGraphRoutes(route);
   // API keys, then the API and MCP.
   registerApiKeyRoutes(route);
