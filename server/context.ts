@@ -34,6 +34,8 @@ export interface Services {
   enrich?: EnrichRuntime;
   // Restricted features: flag evaluation replaced (tests). Absent: PostHog (server/accounts/features.ts).
   flags?: FlagEvaluator;
+  // Replaced event readers (tests): absent, real connectors or simulator (server/automation/sources.ts).
+  eventReaders?: Partial<Record<string, import("./automation/sources.js").EventReader>>;
 }
 
 export interface WorkspaceInfo {

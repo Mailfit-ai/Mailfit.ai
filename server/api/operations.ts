@@ -7,6 +7,7 @@ import { GRAPH_OPERATIONS } from "./operations/graph.js";
 import { WRITING_OPERATIONS } from "./operations/writing.js";
 import { NEWSLETTER_OPERATIONS } from "./operations/newsletters.js";
 import { SEND_OPERATIONS } from "./operations/send.js";
+import { EVENT_OPERATIONS } from "./operations/events.js";
 import { UNSUBSCRIBE_OPERATIONS } from "./operations/unsubscribes.js";
 import { WEBHOOK_OPERATIONS } from "./operations/webhooks.js";
 import type { ApiVisibility, OpInput, OpMeta, Operation } from "./operations/types.js";
@@ -66,6 +67,7 @@ export const OPERATIONS: Operation[] = [
   ...WRITING_OPERATIONS,
   ...NEWSLETTER_OPERATIONS,
   ...SEND_OPERATIONS,
+  ...EVENT_OPERATIONS,
   ...UNSUBSCRIBE_OPERATIONS,
   ...WEBHOOK_OPERATIONS,
 ];
