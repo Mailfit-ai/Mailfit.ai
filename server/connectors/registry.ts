@@ -7,6 +7,7 @@ import { resendPlatform } from "./platforms/resend.js";
 // Direct send written from the documentation, never tried on a real account (shared/integrations.ts, unverified).
 import { postmarkPlatform } from "./platforms/postmark.js";
 import { sendgridPlatform } from "./platforms/sendgrid.js";
+import { mailgunPlatform } from "./platforms/mailgun.js";
 // Campaign connectors written from the documentation, never tried on a real account (unverified).
 import { klaviyoPlatform } from "./platforms/klaviyo.js";
 import { activecampaignPlatform } from "./platforms/activecampaign.js";
@@ -38,6 +39,7 @@ export const PLATFORM_CONNECTORS: PlatformConnector[] = [
   // Direct send (unverified).
   postmarkPlatform,
   sendgridPlatform,
+  mailgunPlatform,
   // Campaigns (unverified).
   klaviyoPlatform,
   activecampaignPlatform,

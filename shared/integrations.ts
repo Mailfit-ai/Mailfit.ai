@@ -634,6 +634,50 @@ export const PLATFORMS: PlatformSpec[] = [
     },
   },
   {
+    id: "mailgun",
+    kind: "platform",
+    unverified: true,
+    // Mailgun (documentation.mailgun.com, read on 22/12/2026): POST /v3/{domain}/messages as multipart/form-data,
+    // basic authentication (api, key). Regions: api.mailgun.net (United States) or api.eu.mailgun.net (Europe),
+    // the domain only exists in its region. 1,000 recipients at most per batch (only one here). No idempotency
+    // key. Domains: GET /v4/domains (state active, unverified, disabled). Throughput: 80,000 calls per 10 s
+    // on /messages; 429, and 420 for the recipient limit. Webhooks signed with HMAC-SHA256 (timestamp + token)
+    // using the account's webhook signing key ("HTTP webhook signing key").
+    links: {
+      key: "https://app.mailgun.com/settings/api_security",
+      docs: "https://documentation.mailgun.com/docs/mailgun/api-reference/send/mailgun/messages/post-v3--domain-name--messages",
+      setup: "https://app.mailgun.com/mg/sending/domains",
+    },
+    fields: [
+      { key: "apiKey", type: "secret", required: true },
+      { key: "domain", type: "text", required: true, pattern: "^[A-Za-z0-9.-]{3,253}$" },
+      { key: "region", type: "select", required: false, default: "us", options: ["us", "eu"], destination: true },
+      { key: "maxPerSecond", type: "number", required: false, pattern: "^\\d{0,5}$", advanced: true },
+    ],
+    capabilities: {
+      readAudience: "no",
+      readUnsubscribed: false,
+      pastCampaigns: "no",
+      send: "direct",
+      sendTest: true,
+      stats: [],
+      delivery: {
+        audience: "ours",
+        unsubscribe: "ours",
+        bounces: "webhook",
+        senders: "read",
+        replyTo: "separate",
+        mergeTags: "ours",
+        images: "ours",
+        tracking: "webhook",
+        trackingNeedsSetting: true,
+        scheduling: "ours",
+        rateLimit: { source: "provider" },
+        webhook: "hmac",
+      },
+    },
+  },
+  {
     id: "customerio",
     kind: "platform",
     unverified: true,

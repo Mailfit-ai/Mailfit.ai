@@ -18,6 +18,7 @@ export const SEND = {
     // states 80,000 calls per 10 s on /messages. Cautious values, adjustable by the client (maxPerSecond).
     postmark: 10,
     sendgrid: 10,
+    mailgun: 20,
   },
   // Test sends per organization per rolling hour (each one is logged: who, when, to whom).
   testsPerHourPerOrg: 30,
@@ -198,6 +199,7 @@ export const PROVIDERS = {
   // Never tried on a real account (unverified): direct send connectors written from the documentation (read on 2026-12-22).
   postmark: { apiBase: "https://api.postmarkapp.com", sendersPage: 500 },
   sendgrid: { apiBases: { global: "https://api.sendgrid.com", eu: "https://api.eu.sendgrid.com" } as Record<string, string>, sendScope: "mail.send" },
+  mailgun: { apiBases: { us: "https://api.mailgun.net", eu: "https://api.eu.mailgun.net" } as Record<string, string>, domainsPage: 1000 },
   stripe: { apiBase: "https://api.stripe.com/v1", pageSize: 100 },
   posthog: {
     defaultHost: "https://eu.posthog.com",
