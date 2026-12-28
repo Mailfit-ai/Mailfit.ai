@@ -16,6 +16,7 @@ import { startInterestDigest } from "./interest/staff.js";
 // Audience analytics (PostHog): nothing without POSTHOG_KEY.
 import { startAnalytics, stopAnalytics } from "./analytics/index.js";
 import { startEnrichRunner } from "./enrich/runner.js";
+import { startAutomation } from "./automation/engine.js";
 
 const services = await openServices({
   // Before everything else: Fastify's log and the first errors benefit from it.
@@ -56,6 +57,8 @@ startGraphScheduler(services);
 startApiWebhooks(services);
 if (editionAllows("staffBackOffice")) startInterestDigest(services);
 startEnrichRunner(services);
+// Workflows and transactional emails: a single timer (source collection, events, journeys).
+startAutomation(services);
 if (ai.mode === "none") console.warn("AI: none set up yet. Choose one in Settings > AI and enrichment, or set AI_MODE (docs/ai-providers.md).");
 // Listens on 127.0.0.1 by default (HOST: 0.0.0.0 in a container, behind its proxy).
 // API_PORT: second local instance (QA, screenshots) next to the development servers.
