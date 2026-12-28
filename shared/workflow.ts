@@ -122,6 +122,98 @@ export const PLACE_TRAITS = { language: "language", country: "country" } as cons
 // Stripe subscription statuses considered active.
 export const ACTIVE_STATUSES = ["active", "trialing", "past_due"] as const;
 
+export const CONDITIONS: Record<string, ConditionSpec> = {
+  addressType: { group: "address", params: [{ key: "types", kind: "addressTypes" }] },
+  companyFound: { group: "company", params: [], usesCompany: true },
+  companyTrait: {
+    group: "company",
+    params: [
+      { key: "trait", kind: "companyTrait" },
+      { key: "op", kind: "operator" },
+      { key: "value", kind: "text", optional: true },
+    ],
+    usesCompany: true,
+  },
+  traitKnown: { group: "data", params: [{ key: "trait", kind: "trait" }] },
+  traitUnknown: { group: "data", params: [{ key: "trait", kind: "trait" }] },
+  traitCompare: {
+    group: "data",
+    params: [
+      { key: "trait", kind: "trait" },
+      { key: "op", kind: "operator" },
+      { key: "value", kind: "text", optional: true },
+    ],
+  },
+  language: { group: "place", params: [{ key: "values", kind: "list" }] },
+  country: { group: "place", params: [{ key: "values", kind: "list" }] },
+  activeSubscription: { group: "customer", params: [] },
+  plan: { group: "customer", params: [{ key: "values", kind: "list" }] },
+  trial: { group: "customer", params: [] },
+  customerSince: {
+    group: "customer",
+    params: [
+      { key: "op", kind: "operator" },
+      { key: "days", kind: "number" },
+    ],
+  },
+  seenWithin: { group: "product", params: [{ key: "days", kind: "number" }] },
+  didEvent: {
+    group: "product",
+    params: [
+      { key: "event", kind: "event" },
+      { key: "times", kind: "number" },
+      { key: "days", kind: "number" },
+    ],
+  },
+  // days absent: never; given: not within the last N days.
+  neverDid: {
+    group: "product",
+    params: [
+      { key: "event", kind: "event" },
+      { key: "days", kind: "number", optional: true },
+    ],
+  },
+  openedJourney: { group: "email", params: [] },
+  clickedJourney: { group: "email", params: [] },
+  stoppedOpening: { group: "email", params: [{ key: "emails", kind: "number" }] },
+  daysSinceEntry: {
+    group: "time",
+    params: [
+      { key: "op", kind: "operator" },
+      { key: "days", kind: "number" },
+    ],
+  },
+  daysSinceDate: {
+    group: "time",
+    params: [
+      { key: "trait", kind: "trait" },
+      { key: "op", kind: "operator" },
+      { key: "days", kind: "number" },
+    ],
+  },
+  weekday: { group: "time", params: [{ key: "days", kind: "weekdays" }] },
+  // Hour of the day in the person's time zone: from (included) to (excluded), across midnight when from > to.
+  hourOfDay: {
+    group: "time",
+    params: [
+      { key: "from", kind: "hour" },
+      { key: "to", kind: "hour" },
+    ],
+  },
+  inOtherWorkflow: { group: "solicited", params: [] },
+  receivedTemplate: {
+    group: "solicited",
+    params: [
+      { key: "templateId", kind: "template", optional: true },
+      { key: "days", kind: "number" },
+    ],
+  },
+  marketingConsent: { group: "consent", params: [] },
+  randomSplit: { group: "random", params: [{ key: "percent", kind: "percent" }] },
+};
+
+export const CONDITION_IDS = Object.keys(CONDITIONS);
+
 // Next steps of a step (with the exit that leads to each).
 export function nextsOf(step: Step): { key: string; next: string | null }[] {
   switch (step.type) {
