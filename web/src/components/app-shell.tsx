@@ -20,6 +20,7 @@ import {
   Sun,
   Users,
   Mails,
+  Workflow,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -178,6 +179,7 @@ function Sidebar() {
       </div>
       <nav className="grid gap-0.5 px-3">
         <NavItem to={PATHS.newsletters} icon={<Mails />} label={N.newsletters} active={path.startsWith(PATHS.newsletters)} />
+        <NavItem to={PATHS.workflows} icon={<Workflow />} label={t.automation.nav.workflows} active={path.startsWith(PATHS.workflows)} />
         <NavItem to={PATHS.stats} icon={<BarChart3 />} label={N.stats} active={path.startsWith(PATHS.stats)} />
         <NavItem to={PATHS.contacts} icon={<Users />} label={N.contacts} active={path.startsWith(PATHS.contacts)} />
         <NavItem to={PATHS.brand} icon={<Palette />} label={N.brand} active={path.startsWith(PATHS.brand)} />

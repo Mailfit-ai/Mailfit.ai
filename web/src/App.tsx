@@ -2,6 +2,7 @@ import * as React from "react";
 import { Toaster } from "sonner";
 import { SessionProvider, useSession, useTheme } from "./lib/session";
 import { match, navigate, PATHS, useLocation } from "./lib/router";
+import { WorkflowsScreen } from "./screens/workflows";
 import { api } from "./lib/api";
 import { AppShell } from "./components/app-shell";
 import { PaidFeature } from "./components/paid-feature";
@@ -18,6 +19,9 @@ import { MemoryScreen } from "./screens/memory";
 import { SettingsScreen } from "./screens/settings";
 import { ErrorBoundary, FullPageLoader, NotFoundScreen } from "./screens/system";
 import { StaffInterestsScreen } from "./screens/staff";
+
+// The workflow canvas is loaded only when a workflow is opened.
+const WorkflowScreen = React.lazy(() => import("./screens/workflow-editor").then((m) => ({ default: m.WorkflowScreen })));
 
 export function App() {
   const { theme } = useTheme();
@@ -78,6 +82,21 @@ function AppRoutes({ path }: { path: string }) {
   if (path === PATHS.contactDetail) return <ContactDetailScreen />;
   if (path === PATHS.brand) return <BrandScreen />;
   if (path === PATHS.memory) return <MemoryScreen />;
+  if (path === PATHS.workflows)
+    return (
+      <AutomationGate>
+        <WorkflowsScreen />
+      </AutomationGate>
+    );
+  const wf = match(`${PATHS.workflows}/:id`, path);
+  if (wf)
+    return (
+      <AutomationGate>
+        <React.Suspense fallback={<FullPageLoader />}>
+          <WorkflowScreen key={wf.id} id={wf.id} />
+        </React.Suspense>
+      </AutomationGate>
+    );
   // Reserved for the product team; for a client, the page does not exist.
   if (path === PATHS.staffInterests) return <StaffGate />;
   // /app/reglages alone: the column of sections (a phone), the first section beside it (a computer).
