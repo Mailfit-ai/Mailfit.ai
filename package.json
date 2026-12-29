@@ -28,6 +28,7 @@
     "stripe:sync": "tsx scripts/stripe-sync.ts",
     "stripe:relay": "tsx scripts/stripe-relay.ts",
     "e2e:stripe": "tsx scripts/e2e-stripe.ts",
+    "e2e:self": "tsx scripts/e2e-self.ts",
     "demo": "tsx scripts/demo.ts",
     "demo:client": "tsx scripts/demo-client.ts",
     "workspace:reset": "tsx scripts/workspace-reset.ts",

@@ -2,6 +2,7 @@
 // One file per domain under shared/config/; this index re-exports them all, so every import stays `shared/config`.
 
 export * from "./config/product.js";
+export * from "./config/editions.js";
 export * from "./config/addresses.js";
 export * from "./config/accounts.js";
 export * from "./config/plans.js";

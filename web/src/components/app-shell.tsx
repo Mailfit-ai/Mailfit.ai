@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Dialog as D } from "radix-ui";
 import {
+  AlertTriangle,
   BarChart3,
   Brain,
   Building2,
@@ -91,8 +92,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <main className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-background">
         {/* Failed payment, quota close to the limit */}
         <BillingBanner />
+        <AiMissingBanner />
         {children}
       </main>
+    </div>
+  );
+}
+
+// Self edition on a server without any AI set up: versions cannot be written until one is chosen.
+function AiMissingBanner() {
+  const { account } = useSession();
+  const { path } = useLocation();
+  if (!account?.aiMissing || path.startsWith(PATHS.settings("ai"))) return null;
+  return (
+    <div className="border-b border-warning/30 bg-warning-soft px-4 py-2.5 text-sm text-warning sm:px-8" data-testid="ai-missing-banner">
+      <span className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
+        <span className="flex items-center gap-2 text-pretty">
+          <AlertTriangle className="size-4 shrink-0" />
+          {t.edition.aiNoneBanner}
+        </span>
+        {account.permissions?.manageOrganization && (
+          <Button variant="outline" size="sm" onClick={() => navigate(PATHS.settings("ai"))}>
+            {t.edition.aiNoneAction}
+          </Button>
+        )}
+      </span>
     </div>
   );
 }

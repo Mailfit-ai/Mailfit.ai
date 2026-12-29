@@ -13,6 +13,7 @@ import { ApiTab } from "./api-settings";
 // Unsubscribe categories.
 import { CategoriesTab } from "./categories-settings";
 // Local edition: the installation's own AI and enrichment key.
+import { AiTab } from "./instance-settings";
 import { useEditionAllows } from "../lib/edition";
 import { Link, navigate, PATHS, useLocation } from "../lib/router";
 import { useSession } from "../lib/session";
@@ -41,6 +42,7 @@ const SECTIONS: { id: SectionId; icon: React.ReactNode; Content: () => React.Rea
     { id: "categories", icon: <Tags />, Content: CategoriesTab },
     { id: "exclusions", icon: <Ban />, Content: ExclusionsTab },
     { id: "api", icon: <KeyRound />, Content: ApiTab },
+    { id: "ai", icon: <Sparkles />, Content: AiTab },
   ],
 ];
 

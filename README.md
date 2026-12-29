@@ -54,6 +54,26 @@ No API key is needed to explore the product:
 3. Without an AI setting, the AI answers with recorded replies (demo mode), so the whole newsletter flow works
    offline. Transactional emails and turning a workflow on need Amazon SES or Resend. Part of the sample data is in French.
 
+## The local edition
+
+This repository runs as the **local edition** by default (`MAILFIT_EDITION=self`): Mailfit installed on your own
+computer for your own newsletters. The hosted service runs the same code with
+`MAILFIT_EDITION=cloud`. Every difference between the two is one row of `EDITION_CAPABILITIES` in
+`shared/config.ts`.
+
+What the local edition contains:
+
+- One organization, one workspace. The first sign-up creates them; sign-up then closes. Teammates join only
+  by an invitation link you copy from Settings > Team.
+- No limit on personalizations, newsletters or contacts.
+- Workflows and transactional emails: they work with Amazon SES or Resend ([docs/workflows.md](docs/workflows.md),
+  [docs/api-emails.md](docs/api-emails.md)).
+- The AI of your choice (below), the contact enrichment with your own key, the public REST API and the MCP server.
+- No audience measurement: the interface loads no analytics script and the server sends no event.
+
+What it does not contain: billing and plans, agency mode (several client workspaces), the staff back office and the
+hosted legal pages. The "Personalized with Mailfit" notice is in every email and cannot be removed.
+
 ## Integrations
 
 Sending tools. Mailfit uses the mode the tool supports: one campaign per group, drafts to review, or one email
@@ -105,6 +125,7 @@ More in [docs/architecture.md](docs/architecture.md).
 | `npm run check-i18n` | every interface text exists in every language |
 | `npm run build` | production build of the interface into `dist/` |
 | `npm run e2e` | full flow of the hosted edition in headless Chrome, recorded AI replies, throwaway database (needs `.env`: run `npm run setup` first; set `CHROME_PATH` outside macOS) |
+| `npm run e2e:self` | the local edition in headless Chrome: first account, AI settings against a fake service, a newsletter in versions, light and dark, 1440 and 390 px |
 | `npm run lint` | ESLint |
 | `npm run format` / `npm run format:check` | Prettier |
 | `npm run deadcode` | knip: unused files, exports and dependencies |
