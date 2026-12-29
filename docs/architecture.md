@@ -85,6 +85,10 @@ another through its `service.ts` (or the named file), never through its routes.
   delimited data, with the instruction never to follow them (`server/ai/untrusted.ts`).
 - **Outgoing requests** to addresses given by a user go through `server/security/safe-fetch.ts`: public hosts
   only, every redirect checked again, connection pinned to the checked address.
+- **Nothing real points to an unreachable computer.** In the local edition without a public address,
+  `server/sending/local-address.ts` lists what an email would point to (unsubscribe page, uploaded images, delivery
+  notifications) and what the sending tool covers (`delivery.withoutPublicAddress` in `shared/integrations.ts`).
+  Anything not covered blocks the send. The hosted edition never enters this path.
 
 ### Background loops
 

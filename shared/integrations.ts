@@ -458,6 +458,13 @@ export const PLATFORMS: PlatformSpec[] = [
         scheduling: "ours",
         rateLimit: { source: "account" },
         webhook: "sns",
+        // docs.aws.amazon.com/ses/latest/dg/sending-email-subscription-management.html (placeholder, two at most),
+        // sending-email-suppression-list.html, attachments.html (40 MB per message), read on 23/12/2026.
+        withoutPublicAddress: {
+          unsubscribe: { tag: "{{amazonSESUnsubscribeUrl}}", maxTags: 2 },
+          bounces: "polled",
+          images: { maxEmailBytes: 40 * 1024 * 1024 },
+        },
       },
     },
   },

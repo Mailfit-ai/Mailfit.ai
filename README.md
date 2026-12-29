@@ -91,6 +91,51 @@ settings:
 "Test" makes one tiny real call and says what is wrong. The key is stored encrypted and never shown again. How
 answers are checked and what happens when a model lacks a capability: [docs/ai-providers.md](docs/ai-providers.md).
 
+### Sending without a public address
+
+Your readers cannot open an address on your computer. Three things in an email can point back to Mailfit: the
+unsubscribe page (in direct mode), the images you upload, and the delivery notifications of the sending tool
+(bounces, complaints), which arrive by webhook. Set **Settings > Sending > Public address** (an `https` address that
+reaches this installation, through a tunnel or a server) and all three work everywhere.
+
+Without a public address, a real send goes out only if the sending tool covers each of the three points that
+concern it. The pre-send checklist names the point that is missing.
+
+| Sending through | Unsubscribe | Uploaded images | Bounces and complaints | Real sends |
+|---|---|---|---|---|
+| Amazon SES | hosted by SES (subscription management of its contact list) | embedded in the email | read back from the account suppression list | yes, once SES is set up (below) |
+| Brevo, Mailchimp, Klaviyo, Customer.io, ActiveCampaign (campaigns) | hosted by the tool | not covered | handled by the tool | yes, without uploaded images (logo included) |
+| HubSpot Marketing, Loops (drafts to finish in the tool) | hosted by the tool | not covered | handled by the tool | the drafts, without uploaded images |
+| Resend, Postmark, SendGrid, Mailgun, Mailjet (one email per contact) | not covered | not covered | not covered | no: test emails to yourself only |
+
+Images given by an `https` address outside your computer are never blocked: they stay links. Workflows and
+transactional emails (API, MCP) follow the same rules.
+
+**Amazon SES without a public address.** What Mailfit checks before every send, and what blocks if missing:
+
+- a contact list in the SES account (SES allows one per account; Mailfit uses it, or the one named in the
+  connection's advanced settings);
+- Easy DKIM on the sender's domain (SES inserts its unsubscribe link only for Easy DKIM senders);
+- the account suppression list keeping both bounces and complaints (otherwise complaints would never come back);
+- at most two unsubscribe links per email (SES replaces its placeholder twice at most);
+- the uploaded images of one email under 2 MB in total (`LOCAL_SENDING.inlineImagesMaxBytes`).
+
+How it works: each email is sent with `ListManagementOptions`; SES writes the unsubscribe link and the one-click
+`List-Unsubscribe` headers, hosts the page, and itself stops sending to a contact who unsubscribed or whose address
+is on the suppression list. Every 10 minutes (`LOCAL_SENDING.pollMinutes`), and before each launch, resume and wave,
+Mailfit reads the contact list and the suppression list back and adds what it finds to its exclusions, everywhere in
+the workspace. A later read never resubscribes anyone. Limits, as of this version:
+
+- Mailfit learns of an unsubscribe or a bounce up to 10 minutes after SES does (SES itself applies it at once).
+- The SES page unsubscribes from the whole list: Mailfit's unsubscribe categories are not offered there, and a
+  reader who unsubscribes on it is unsubscribed from everything. A reader who opts out of any topic of the SES list
+  counts as unsubscribed.
+- Gmail does not pass complaints to SES (SES documentation), so they do not come back either.
+- Opens and clicks do not come back without a public address.
+- An automatic email that carries the unsubscribe link goes through SES's list management, so SES does not deliver it to
+  a contact who unsubscribed; one without the link (kind `transactional`, for instance) is sent without it.
+- This path has been tested against a simulated SES written from its documentation, not yet on a real account.
+
 ## Integrations
 
 Sending tools. Mailfit uses the mode the tool supports: one campaign per group, drafts to review, or one email
@@ -115,6 +160,9 @@ Stripe, PostHog, HubSpot CRM, Pipedrive, MongoDB, CSV import, Shopify, WooCommer
 e-commerce connectors were written from each provider's documentation and have not been tried on a real shop yet.
 
 The registry of integrations and their capabilities is `shared/integrations.ts`; the interface adapts to it.
+In direct mode (SES, Resend and similar), Mailfit keeps the subscriber list, the unsubscribe page and the
+delivery notifications itself; without a public address, SES takes the unsubscribe page and the notifications over
+(see [Sending without a public address](#sending-without-a-public-address)).
 
 ## Architecture in ten lines
 

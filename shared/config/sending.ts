@@ -293,3 +293,19 @@ export const UNSUBSCRIBE_TAGS: Record<string, string> = Object.fromEntries(
     ([, tag]) => tag,
   ),
 );
+
+// Local edition without a public address (server/sending/local-address.ts): what the sending provider takes over
+// (shared/integrations.ts, delivery.withoutPublicAddress), and how often Mailfit reads it back.
+export const LOCAL_SENDING = {
+  // Unsubscribes, bounces and complaints read back at the provider: every pollMinutes, and before each launch,
+  // resume and wave.
+  pollMinutes: 10,
+  // Provider settings read before a transactional email or a workflow step (Easy DKIM, suppression list): kept this long.
+  readinessCacheMinutes: 10,
+  // Images embedded in the email: total weight of one email's images, before encoding. Beyond: blocked.
+  inlineImagesMaxBytes: 2 * 1024 * 1024,
+  // Base64 makes an attachment about 4/3 larger: what is left of the provider's cap for the raw images.
+  base64Growth: 4 / 3,
+  // Content id of an embedded image: this prefix and the image identifier (referenced as cid: in the HTML).
+  contentIdPrefix: "mf-",
+} as const;

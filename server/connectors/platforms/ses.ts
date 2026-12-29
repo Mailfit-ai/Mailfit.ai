@@ -39,6 +39,7 @@ import {
 // - Connection test: GetAccount (required), then each useful permission checked separately
 //   (ListEmailIdentities, GetConfigurationSetEventDestinations, ListSuppressedDestinations): a missing permission
 //   is named, without failing the connection. EnforcementStatus (HEALTHY, PROBATION, SHUTDOWN) is read.
+// - Local edition without a public address (docs read on 23/12/2026):
 //   - subscription management (sending-email-subscription-management.html, sending-email-list-management.html):
 //     with ListManagementOptions, SES puts the List-Unsubscribe and List-Unsubscribe-Post headers, replaces
 //     {{amazonSESUnsubscribeUrl}} (two occurrences at most) and hosts the page; it no longer sends to an unsubscribed

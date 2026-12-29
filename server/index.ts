@@ -17,6 +17,7 @@ import { startInterestDigest } from "./interest/staff.js";
 import { startAnalytics, stopAnalytics } from "./analytics/index.js";
 import { startEnrichRunner } from "./enrich/runner.js";
 import { startAutomation } from "./automation/engine.js";
+import { startLocalFeedback } from "./sending/local-feedback.js";
 
 const services = await openServices({
   // Before everything else: Fastify's log and the first errors benefit from it.
@@ -59,6 +60,8 @@ if (editionAllows("staffBackOffice")) startInterestDigest(services);
 startEnrichRunner(services);
 // Workflows and transactional emails: a single timer (source collection, events, journeys).
 startAutomation(services);
+// Local edition without a public address: unsubscribes and bounces read back at the sending tool.
+if (editionAllows("localAddressGuard")) startLocalFeedback(services);
 if (ai.mode === "none") console.warn("AI: none set up yet. Choose one in Settings > AI and enrichment, or set AI_MODE (docs/ai-providers.md).");
 // Listens on 127.0.0.1 by default (HOST: 0.0.0.0 in a container, behind its proxy).
 // API_PORT: second local instance (QA, screenshots) next to the development servers.
