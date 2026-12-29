@@ -105,6 +105,9 @@ More in [docs/architecture.md](docs/architecture.md).
 | `npm run check-i18n` | every interface text exists in every language |
 | `npm run build` | production build of the interface into `dist/` |
 | `npm run e2e` | full flow of the hosted edition in headless Chrome, recorded AI replies, throwaway database (needs `.env`: run `npm run setup` first; set `CHROME_PATH` outside macOS) |
+| `npm run lint` | ESLint |
+| `npm run format` / `npm run format:check` | Prettier |
+| `npm run deadcode` | knip: unused files, exports and dependencies |
 
 ## Contributing and security
 

@@ -1,0 +1,4 @@
+# Releases: the screenshot and QA folders stay out of built archives (git archive).
+captures/ export-ignore
+recette-captures/ export-ignore
+recette-rapports/ export-ignore

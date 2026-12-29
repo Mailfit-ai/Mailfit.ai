@@ -1,0 +1,15 @@
+dist/
+data/
+node_modules/
+captures/
+recette-captures/
+recette-rapports/
+package-lock.json
+server/ai/demo/fixtures.json
+*.md
+.claude/
+# Shared logo library and the files generated from it (npm run logos:sync).
+brand/
+web/src/logos/
+# Recorded AI answers, rewritten by npm run record.
+server/ai/demo/fixtures*.json

@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Typecheck, tests, translations, build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      # The suite runs its tests in parallel; shared runners are slower than a laptop.
+      - run: npm test -- --testTimeout=30000
+      - run: npm run check-i18n
+      - run: npm run build
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run deadcode
+
+  e2e:
+    name: End-to-end flow in headless Chrome
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    needs: checks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # The flow checks that its ports are free with lsof, and needs a .env (fresh secrets, no keys).
+      - run: command -v lsof || (sudo apt-get update && sudo apt-get install -y lsof)
+      - run: npm run setup
+      - run: npm run e2e
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-screenshots
+          path: captures/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "web/src/main.tsx",
+    "scripts/**/*.ts",
+    "deploy/*.ts",
+    "tests/**/*.test.ts",
+    "tests/helpers/*.ts",
+    "brand/logos/check.mjs",
+    "server/demo/hosted.ts",
+    "server/demo/*/worker.ts"
+  ],
+  "project": ["server/**/*.ts", "shared/**/*.ts", "web/src/**/*.{ts,tsx}", "scripts/**/*.ts", "deploy/**/*.ts", "tests/**/*.ts"],
+  "ignoreDependencies": ["tailwindcss"],
+  "ignoreBinaries": ["ffmpeg"]
+}
