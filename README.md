@@ -8,6 +8,13 @@ each group. Sending still goes through your own tool, or directly through Amazon
 
 *The Contacts screen of the sample workspace: a fictional company and its `@example.com` contacts.*
 
+**Status: young project.** It is recent and moves fast. Expect breaking changes, and read
+[docs/architecture.md](docs/architecture.md) before a large contribution.
+
+**License: source-available.** Free for your own use, commercial use included; you may not resell it or offer
+it as a hosted service, and the "Personalized with Mailfit" notice in emails stays. See
+[docs/licensing.md](docs/licensing.md) for the plain-language version and [LICENSE.md](LICENSE.md) for the text.
+
 ## Quick start
 
 Requirements:
@@ -86,6 +93,8 @@ The registry of integrations and their capabilities is `shared/integrations.ts`;
 9. `web/src/`: the React interface (Vite, Tailwind, shadcn components), texts in `web/src/i18n/`.
 10. `tests/`: Vitest suites; `scripts/e2e.ts` drives a headless Chrome through the whole flow.
 
+More in [docs/architecture.md](docs/architecture.md).
+
 ## Commands
 
 | Command | What it does |
@@ -96,3 +105,8 @@ The registry of integrations and their capabilities is `shared/integrations.ts`;
 | `npm run check-i18n` | every interface text exists in every language |
 | `npm run build` | production build of the interface into `dist/` |
 | `npm run e2e` | full flow of the hosted edition in headless Chrome, recorded AI replies, throwaway database (needs `.env`: run `npm run setup` first; set `CHROME_PATH` outside macOS) |
+
+## Contributing and security
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and [SECURITY.md](SECURITY.md) to report
+a vulnerability privately. Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
