@@ -45,6 +45,29 @@ export const AI = {
     // providers that accept every parameter (structured output, tools).
     provider: { data_collection: "deny", zdr: true, require_parameters: true },
   },
+  // Any service that speaks the OpenAI "chat completions" API (OpenAI, OpenRouter, Mistral, Kimi, Ollama, LM Studio...):
+  // base address, key and model chosen by the user (docs/ai-providers.md). Self edition, or AI_MODE=openai-compatible.
+  compatible: {
+    path: "/chat/completions",
+    timeoutMs: 300_000,
+    // New attempts on 408, 429, 502, 503 or a network failure, with a growing wait.
+    retries: 2,
+    retryDelayMs: 1_000,
+    retryStatus: [408, 429, 502, 503],
+    // The "Test" button: one tiny real call.
+    testTimeoutMs: 30_000,
+    testMaxTokens: 16,
+    // Ways to ask for JSON, tried in this order; a service that refuses one gets the next (remembered per model).
+    structuredModes: ["json_schema", "json_object", "prompt"],
+    // Shown when no model is set (Ollama and LM Studio list theirs locally).
+    exampleBaseUrls: {
+      openai: "https://api.openai.com/v1",
+      openrouter: "https://openrouter.ai/api/v1",
+      mistral: "https://api.mistral.ai/v1",
+      ollama: "http://127.0.0.1:11434/v1",
+      lmstudio: "http://127.0.0.1:1234/v1",
+    },
+  },
   // Local development provider: `claude -p`.
   cli: {
     command: "claude",

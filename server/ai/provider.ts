@@ -12,6 +12,7 @@ import { UserError } from "../context.js";
 import type { AiMode } from "../../shared/types.js";
 import type { TaskName } from "./schemas.js";
 import { demoAnswer, recordAnswer, type Fixtures } from "./demo/index.js";
+import { OpenAiCompatibleProvider } from "./openai-compatible.js";
 // Audience analytics: each model call becomes an $ai_generation event (server/analytics/llm.ts).
 import { reportGeneration, timed } from "../analytics/llm.js";
 import { textOf, parseArguments } from "./chat-format.js";
@@ -704,8 +705,10 @@ export function resolveProvider(env: {
   if (mode === "demo") p = new DemoProvider();
   else if (mode === "claude-cli") p = new ClaudeCliProvider();
   else if (mode === "openrouter") p = new OpenRouterProvider(openrouterKey);
+  else if (mode === "openai-compatible") p = new OpenAiCompatibleProvider(compatible!);
   else if (env.anthropicApiKey) p = new AnthropicProvider(env.anthropicApiKey);
   else if (openrouterKey) p = new OpenRouterProvider(openrouterKey);
+  else if (compatible) p = new OpenAiCompatibleProvider(compatible);
   // Self edition on a server: never recorded answers presented as a real AI.
   else if (env.production && env.anyAi) p = new NoAiProvider();
   else p = new DemoProvider();

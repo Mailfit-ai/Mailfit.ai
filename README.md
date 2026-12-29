@@ -54,6 +54,8 @@ No API key is needed to explore the product:
 3. Without an AI setting, the AI answers with recorded replies (demo mode), so the whole newsletter flow works
    offline. Transactional emails and turning a workflow on need Amazon SES or Resend. Part of the sample data is in French.
 
+To use a real model, see [Your own AI](#your-own-ai). Every setting is described in [.env.example](.env.example).
+
 ## The local edition
 
 This repository runs as the **local edition** by default (`MAILFIT_EDITION=self`): Mailfit installed on your own
@@ -73,6 +75,21 @@ What the local edition contains:
 
 What it does not contain: billing and plans, agency mode (several client workspaces), the staff back office and the
 hosted legal pages. The "Personalized with Mailfit" notice is in every email and cannot be removed.
+
+### Your own AI
+
+**Settings > AI and enrichment** sets the AI of the installation; environment variables do the same. Four
+settings:
+
+| Setting | What you give |
+|---|---|
+| Any OpenAI-compatible service (OpenAI, Mistral, Ollama, LM Studio...) | base address, model, key |
+| OpenRouter | key, model (optional) |
+| Anthropic | key, model (optional) |
+| Demo | nothing |
+
+"Test" makes one tiny real call and says what is wrong. The key is stored encrypted and never shown again. How
+answers are checked and what happens when a model lacks a capability: [docs/ai-providers.md](docs/ai-providers.md).
 
 ## Integrations
 
