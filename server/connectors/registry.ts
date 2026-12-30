@@ -1,3 +1,4 @@
+import { showcaseContent } from "../demo/showcase.js";
 import type { PlatformConnector, SourceConnector } from "./types.js";
 import { brevoPlatform } from "./platforms/brevo.js";
 import { mailchimpPlatform } from "./platforms/mailchimp.js";

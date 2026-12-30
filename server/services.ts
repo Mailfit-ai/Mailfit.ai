@@ -12,6 +12,7 @@ import { ProductMail } from "./mail/product.js";
 // Enrichment of contacts by their company (background jobs, one at a time).
 import { createEnrichRuntime, readEnrichEnv } from "./enrich/service.js";
 import type { Services } from "./context.js";
+import { loadShowcase } from "./demo/showcase.js";
 
 // The services of a process on the database: the server (server/index.ts) and the showcase builder
 // open them the same way, from the same environment.
@@ -19,6 +20,7 @@ import type { Services } from "./context.js";
 export async function openServices(opts: { onDb?: (db: Db, runtime: Runtime) => void; migrate?: boolean } = {}): Promise<Services & { mail: ProductMail }> {
   const env = loadEnv();
   const runtime = readRuntime();
+  await loadShowcase();
   const dbFile = process.env.DB_FILE || PATHS.dbFile;
   const db = openDb(dbFile);
   opts.onDb?.(db, runtime);

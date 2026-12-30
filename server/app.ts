@@ -12,6 +12,7 @@ import { createRoute } from "./http/context.js";
 import { registerPublicRoutes } from "./http/public-routes.js";
 // One routes file per domain (server/<domain>/routes.ts).
 import { registerAccountRoutes } from "./accounts/routes.js";
+import { registerShowcaseRoutes } from "./demo/routes.js";
 import { registerConnectionRoutes } from "./connections/routes.js";
 import { registerInterestRoutes, registerStaffRoutes, staffOnlyFor } from "./interest/routes.js";
 import { registerMediaRoutes } from "./media/routes.js";
@@ -81,6 +82,7 @@ export function buildApp(s: Services, opts: { logger?: boolean; interfaceDir?: s
   registerPublicRoutes(app, s, productEmail);
   // Account and organization, team and clients, preferences, plan, export, newsletter list, email log.
   registerAccountRoutes(app, s, route);
+  registerShowcaseRoutes(app, s);
   registerConnectionRoutes(route);
   registerInterestRoutes(route);
   registerMediaRoutes(route);

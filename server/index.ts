@@ -18,6 +18,7 @@ import { startAnalytics, stopAnalytics } from "./analytics/index.js";
 import { startEnrichRunner } from "./enrich/runner.js";
 import { startAutomation } from "./automation/engine.js";
 import { startLocalFeedback } from "./sending/local-feedback.js";
+import { showcaseContent } from "./demo/showcase.js";
 
 const services = await openServices({
   // Before everything else: Fastify's log and the first errors benefit from it.
@@ -68,8 +69,13 @@ if (ai.mode === "none") console.warn("AI: none set up yet. Choose one in Setting
 const apiPort = Number(process.env.API_PORT) || PORTS.api;
 await app.listen({ host: runtime.host, port: apiPort });
 console.log(`${PRODUCT.name}: listening on http://${runtime.host}:${apiPort} (edition: ${currentEdition()}, AI: ${ai.mode}, emails: ${mail.driver})`);
+// The showcase shared by every account: built (or rebuilt when its content changed) in its own process, once the
+// server listens. The one already built stays served until the new one is complete. Demo off (MAILFIT_DEMO), or no
+// showcase: nothing.
+const builder = await showcaseContent()?.startBuilder(services);
 
 const stop = async () => {
+  builder?.kill();
   await app.close();
   // PostHog queue flushed (at most ANALYTICS.shutdownMs) before closing the database.
   await stopAnalytics();

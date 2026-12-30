@@ -47,6 +47,7 @@ import {
 } from "./ui";
 import { Logo } from "./logo";
 import { ExampleDataNotice } from "./example-data";
+import { ShowcaseBanner, ShowcaseEnterButton } from "./showcase";
 import { useLegalHref } from "./legal-links";
 import { api } from "../lib/api";
 import { Link, navigate, PATHS, useLocation } from "../lib/router";
@@ -91,6 +92,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </D.Portal>
       </D.Root>
       <main className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-background">
+        <ShowcaseBanner />
         {/* Failed payment, quota close to the limit */}
         <BillingBanner />
         <AiMissingBanner />
@@ -215,6 +217,7 @@ function Sidebar() {
         {account?.staff && <NavItem to={PATHS.staffInterests} icon={<Inbox />} label={t.staff.nav} active={path === PATHS.staffInterests} />}
       </nav>
       <div className="mt-auto grid gap-3 p-3">
+        <ShowcaseEnterButton />
         {account?.demo && !account.showcase && (
           <p className="flex items-center gap-1.5 px-2 text-[11px] text-muted-foreground" title={t.demo.badgeHint} data-testid="demo-badge">
             <FlaskConical className="size-3.5 shrink-0" aria-hidden />
