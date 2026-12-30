@@ -12,6 +12,7 @@ import {
   Globe,
   Inbox,
   LogOut,
+  Mail,
   Menu,
   Moon,
   Palette,
@@ -203,6 +204,8 @@ function Sidebar() {
       </div>
       <nav className="grid gap-0.5 px-3">
         <NavItem to={PATHS.newsletters} icon={<Mails />} label={N.newsletters} active={path.startsWith(PATHS.newsletters)} />
+        {/* Always shown: without the feature (free plan), these screens lead to the plans (AutomationGate). */}
+        <NavItem to={PATHS.unitEmails} icon={<Mail />} label={t.automation.nav.unitEmails} active={path.startsWith(PATHS.unitEmails)} />
         <NavItem to={PATHS.workflows} icon={<Workflow />} label={t.automation.nav.workflows} active={path.startsWith(PATHS.workflows)} />
         <NavItem to={PATHS.stats} icon={<BarChart3 />} label={N.stats} active={path.startsWith(PATHS.stats)} />
         <NavItem to={PATHS.contacts} icon={<Users />} label={N.contacts} active={path.startsWith(PATHS.contacts)} />

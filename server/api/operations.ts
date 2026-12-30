@@ -7,6 +7,7 @@ import { GRAPH_OPERATIONS } from "./operations/graph.js";
 import { WRITING_OPERATIONS } from "./operations/writing.js";
 import { NEWSLETTER_OPERATIONS } from "./operations/newsletters.js";
 import { SEND_OPERATIONS } from "./operations/send.js";
+import { TEMPLATE_OPERATIONS } from "./operations/templates.js";
 import { EVENT_OPERATIONS } from "./operations/events.js";
 import { UNSUBSCRIBE_OPERATIONS } from "./operations/unsubscribes.js";
 import { WEBHOOK_OPERATIONS } from "./operations/webhooks.js";
@@ -67,6 +68,7 @@ export const OPERATIONS: Operation[] = [
   ...WRITING_OPERATIONS,
   ...NEWSLETTER_OPERATIONS,
   ...SEND_OPERATIONS,
+  ...TEMPLATE_OPERATIONS,
   ...EVENT_OPERATIONS,
   ...UNSUBSCRIBE_OPERATIONS,
   ...WEBHOOK_OPERATIONS,

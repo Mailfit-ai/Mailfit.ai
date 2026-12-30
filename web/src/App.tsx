@@ -2,6 +2,7 @@ import * as React from "react";
 import { Toaster } from "sonner";
 import { SessionProvider, useSession, useTheme } from "./lib/session";
 import { match, navigate, PATHS, useLocation } from "./lib/router";
+import { UnitEmailScreen, UnitEmailsScreen } from "./screens/unit-emails";
 import { WorkflowsScreen } from "./screens/workflows";
 import { api } from "./lib/api";
 import { AppShell } from "./components/app-shell";
@@ -82,6 +83,8 @@ function AppRoutes({ path }: { path: string }) {
   if (path === PATHS.contactDetail) return <ContactDetailScreen />;
   if (path === PATHS.brand) return <BrandScreen />;
   if (path === PATHS.memory) return <MemoryScreen />;
+  // Address before the screen was renamed: links of alert emails already sent.
+  if (path.startsWith(PATHS.unitEmailsBefore)) return <Redirect to={path.replace(PATHS.unitEmailsBefore, PATHS.unitEmails)} />;
   if (path === PATHS.workflows)
     return (
       <AutomationGate>
@@ -95,6 +98,19 @@ function AppRoutes({ path }: { path: string }) {
         <React.Suspense fallback={<FullPageLoader />}>
           <WorkflowScreen key={wf.id} id={wf.id} />
         </React.Suspense>
+      </AutomationGate>
+    );
+  if (path === PATHS.unitEmails)
+    return (
+      <AutomationGate>
+        <UnitEmailsScreen />
+      </AutomationGate>
+    );
+  const ue = match(`${PATHS.unitEmails}/:id`, path);
+  if (ue)
+    return (
+      <AutomationGate>
+        <UnitEmailScreen key={ue.id} id={ue.id} />
       </AutomationGate>
     );
   // Reserved for the product team; for a client, the page does not exist.
