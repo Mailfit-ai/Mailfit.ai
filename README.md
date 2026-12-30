@@ -76,6 +76,22 @@ What the local edition contains:
 What it does not contain: billing and plans, agency mode (several client workspaces), the staff back office and the
 hosted legal pages. The "Personalized with Mailfit" notice is in every email and cannot be removed.
 
+### Outgoing network calls
+
+At startup the server calls nothing outside your computer. In use, it calls only what you set up:
+
+| Call | When |
+|---|---|
+| Your AI provider | each AI task; none in demo mode |
+| Your sending tool or sending provider | connecting it, reading the audience, sending, reading statistics |
+| Your data sources (Stripe, HubSpot, Shopify...) | connecting them and refreshing contacts |
+| Links in your newsletter | the pre-send checklist checks that each link answers |
+| DNS of your sending domain | checking the sending domain in Settings > Sending |
+| The enrichment provider | enriching contacts, with your key only |
+| Amazon SNS certificate | receiving an Amazon SES notification, to check its signature |
+| Amazon SES contact list and suppression list | every 10 minutes, without a public address, when sending through SES |
+| Your webhooks | events you subscribed to through the API |
+
 ### Your own AI
 
 **Settings > AI and enrichment** sets the AI of the installation; environment variables do the same. Four
@@ -194,6 +210,14 @@ More in [docs/architecture.md](docs/architecture.md).
 | `npm run lint` | ESLint |
 | `npm run format` / `npm run format:check` | Prettier |
 | `npm run deadcode` | knip: unused files, exports and dependencies |
+
+## Roadmap
+
+Not built yet, in no particular order:
+
+- **One-command install**.
+- **Sending through Resend without a public address**: Resend hosts no unsubscribe page for emails sent through
+  its API.
 
 ## Contributing and security
 
