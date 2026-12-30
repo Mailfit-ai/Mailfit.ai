@@ -22,6 +22,30 @@ export interface Condition {
 // "all": (A and B) or (C and D); "any": (A or B) and (C or D).
 export type MatchMode = "all" | "any";
 
+// The blocks of a list, in the order of their numbers (each block keeps the order of its conditions).
+export function conditionBlocks(list: Condition[]): Condition[][] {
+  const by = new Map<number, Condition[]>();
+  for (const c of list) {
+    const b = blockOf(c);
+    by.set(b, [...(by.get(b) ?? []), c]);
+  }
+  return [...by.entries()].sort((a, b) => a[0] - b[0]).map(([, l]) => l);
+}
+
+const blockOf = (c: Condition) => (Number.isInteger(c.block) && (c.block as number) > 0 ? (c.block as number) : 0);
+
+// Blocks numbered 0, 1, 2... with no gap, conditions grouped by block; a single block carries no number (the list
+// is then written exactly as before blocks).
+export function withBlocks(blocks: Condition[][]): Condition[] {
+  const kept = blocks.filter((b) => b.length);
+  return kept.flatMap((b, i) =>
+    b.map((c) => {
+      const { block: _, ...rest } = c;
+      return i > 0 && kept.length > 1 ? { ...rest, block: i } : rest;
+    }),
+  );
+}
+
 type WaitSpec =
   | { mode: "duration"; amount: number; unit: WaitUnit }
   // Until a date read on the person (attribute) plus an offset (days, negative: before), at a given hour.
@@ -183,6 +207,7 @@ export const CONDITIONS: Record<string, ConditionSpec> = {
   },
   openedJourney: { group: "email", params: [] },
   clickedJourney: { group: "email", params: [] },
+  clickedLink: { group: "email", params: [{ key: "url", kind: "link" }], journeyOnly: true },
   stoppedOpening: { group: "email", params: [{ key: "emails", kind: "number" }] },
   daysSinceEntry: {
     group: "time",
@@ -221,6 +246,69 @@ export const CONDITIONS: Record<string, ConditionSpec> = {
 };
 
 export const CONDITION_IDS = Object.keys(CONDITIONS);
+
+// ---------- Links ("A cliqué sur le lien") ----------
+
+// A link reduced to what is compared: lower case, without the scheme, "www.", the tracking parameters, the anchor
+// and the final slash.
+export function linkKey(raw: unknown): string {
+  const text = String(raw ?? "")
+    .trim()
+    .toLowerCase();
+  if (!text) return "";
+  const L = AUTOMATION.clickedLink;
+  const tracking = (k: string) => L.trackingPrefixes.some((p) => k.startsWith(p)) || (L.trackingParams as readonly string[]).includes(k);
+  let out: string;
+  try {
+    const u = new URL(/^[a-z][a-z0-9+.-]*:\/\//.test(text) ? text : `https://${text}`);
+    for (const k of [...u.searchParams.keys()]) if (tracking(k)) u.searchParams.delete(k);
+    const query = u.searchParams.toString();
+    out = `${u.host}${u.pathname === "/" ? "" : u.pathname}${query ? `?${query}` : ""}`;
+  } catch {
+    out = text.split("#")[0];
+  }
+  return out
+    .replace(/^[a-z][a-z0-9+.-]*:\/\//, "")
+    .replace(/^www\./, "")
+    .replace(/\/+$/, "");
+}
+
+// A link as it is shown in a sentence: the domain and the path, without the scheme, "www.", the query, the anchor
+// and the final slash.
+export function linkShown(raw: unknown): string {
+  const text = String(raw ?? "").trim();
+  return (
+    text
+      .replace(/^[a-z][a-z0-9+.-]*:\/\//i, "")
+      .replace(/^www\./i, "")
+      .split(/[?#]/)[0]
+      .replace(/\/+$/, "") || text
+  );
+}
+
+// The unsubscribe link (ours, or a provider's tag): never offered, never counted as a click on a link.
+function isUnsubscribeLink(url: string): boolean {
+  const u = url.toLowerCase();
+  return [`${UNSUBSCRIBE.path}/`, OUR_UNSUBSCRIBE_TAG, ...Object.values(UNSUBSCRIBE_TAGS)].some((x) => x && u.includes(x.toLowerCase()));
+}
+
+// The clicked address contains the typed text (both read through linkKey). Empty text: false.
+export function linkMatches(clicked: string, typed: unknown): boolean {
+  const want = linkKey(typed);
+  return !!want && !isUnsubscribeLink(clicked) && linkKey(clicked).includes(want);
+}
+
+// Links of an email that the field offers: web addresses, without a variable, never the unsubscribe link, once each.
+export function offeredLinks(urls: string[]): string[] {
+  const out = new Map<string, string>();
+  for (const raw of urls) {
+    const u = raw.trim();
+    if (!/^https?:\/\//i.test(u) || u.includes("{{") || isUnsubscribeLink(u)) continue;
+    const k = linkKey(u);
+    if (k && !out.has(k)) out.set(k, u);
+  }
+  return [...out.values()].slice(0, AUTOMATION.clickedLink.perTemplate);
+}
 
 // Next steps of a step (with the exit that leads to each).
 export function nextsOf(step: Step): { key: string; next: string | null }[] {
