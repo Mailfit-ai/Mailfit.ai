@@ -30,6 +30,7 @@ import { registerBillingRoutes } from "./billing/routes.js";
 import { registerInstanceRoutes } from "./instance/routes.js";
 import { registerEnrichRoutes } from "./enrich/routes.js";
 import { registerGraphRoutes } from "./graph/routes.js";
+import { registerAutomationPublicRoutes, registerAutomationRoutes } from "./automation/routes.js";
 // API and MCP: public API /v1, MCP server /mcp, API keys.
 import { createApiRuntime, registerApi, registerApiKeyRoutes } from "./api/plugin.js";
 import { registerMcp } from "./mcp/server.js";
@@ -109,6 +110,8 @@ export function buildApp(s: Services, opts: { logger?: boolean; interfaceDir?: s
   registerApiKeyRoutes(route);
   // Workflows and transactional emails ("automation" feature, server/automation).
   registerAutomationRoutes(route);
+  // Incoming addresses of workflows (no session: the secret in the address, optional signature).
+  registerAutomationPublicRoutes(app, s);
   const apiRuntime = createApiRuntime(s);
   registerApi(app, s, apiRuntime);
   registerMcp(app, s, apiRuntime);

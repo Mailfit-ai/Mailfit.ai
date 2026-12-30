@@ -50,6 +50,14 @@ export interface WorkflowGraph {
 export const ENTRY_MODES = ["once", "everyDays", "always"] as const;
 type EntryMode = (typeof ENTRY_MODES)[number];
 
+// Where the trigger comes from: an event (a connected source, the API, Mailfit itself) or the workflow's own incoming
+// address (webhook). A webhook trigger listens to a reserved event name, webhookEventName(id).
+export const TRIGGER_SOURCES = ["event", "webhook"] as const;
+export type TriggerSource = (typeof TRIGGER_SOURCES)[number];
+
+export const webhookEventName = (workflowId: string) => `${AUTOMATION.webhookTrigger.eventPrefix}${workflowId}`;
+export const isWebhookEventName = (name: string) => name.startsWith(AUTOMATION.webhookTrigger.eventPrefix);
+
 export interface WorkflowSettings {
   // source absent (revisions saved before webhooks): "event". Empty event: no trigger chosen yet (draft).
   trigger: { event: string; conditions: Condition[]; match?: MatchMode; source?: TriggerSource };
