@@ -1,0 +1,12 @@
+.git
+.claude
+node_modules
+dist
+data
+.env
+.env.*
+!.env.example
+captures
+recette-captures
+recette-rapports
+test-results

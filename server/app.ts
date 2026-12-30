@@ -33,6 +33,7 @@ import { registerGraphRoutes } from "./graph/routes.js";
 // API and MCP: public API /v1, MCP server /mcp, API keys.
 import { createApiRuntime, registerApi, registerApiKeyRoutes } from "./api/plugin.js";
 import { registerMcp } from "./mcp/server.js";
+import { serveInterface } from "./http/interface.js";
 
 // The application: hooks, then the routes of each domain, in a fixed order (the route list and the isolation test
 // read it). Each domain registers its own routes with the `route` helper (verified context, server/http/context.ts).
@@ -111,6 +112,10 @@ export function buildApp(s: Services, opts: { logger?: boolean; interfaceDir?: s
   const apiRuntime = createApiRuntime(s);
   registerApi(app, s, apiRuntime);
   registerMcp(app, s, apiRuntime);
+  if (opts.interfaceDir) {
+    if (serveInterface(app, opts.interfaceDir, s.runtime.https)) console.log(`Interface: served from ${opts.interfaceDir}/`);
+    else console.warn(`Interface: ${opts.interfaceDir}/index.html not found, run \`npm run build\` first (the API answers, the pages do not).`);
+  }
 
   return app;
 }

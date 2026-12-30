@@ -1,0 +1,53 @@
+# Mailfit on a server, with automatic HTTPS (Caddy). Guide: docs/self-hosting.md.
+#
+#   1. Point the DNS of your domain (A or AAAA record) to this server; ports 80 and 443 open.
+#   2. Create .env next to this file (see docs/self-hosting.md): MAILFIT_DOMAIN, MASTER_KEY, BETTER_AUTH_SECRET.
+#   3. docker compose up -d --build
+#
+# Only Caddy is reachable from outside; Mailfit listens inside the "mailfit" network, whose addresses are the trusted
+# proxies (TRUST_PROXY): the sign-in limit then counts each visitor's own address.
+
+services:
+  mailfit:
+    build: .
+    image: mailfit:local
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PUBLIC_URL: https://${MAILFIT_DOMAIN:?set MAILFIT_DOMAIN in .env}
+      TRUST_PROXY: 172.30.80.0/24
+    volumes:
+      - mailfit-data:/app/data
+    networks:
+      - mailfit
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - mailfit
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      MAILFIT_DOMAIN: ${MAILFIT_DOMAIN}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      - mailfit
+
+networks:
+  mailfit:
+    ipam:
+      config:
+        - subnet: 172.30.80.0/24
+
+volumes:
+  mailfit-data:
+  caddy-data:
+  caddy-config:

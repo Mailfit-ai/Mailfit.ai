@@ -1,0 +1,16 @@
+# HTTPS in front of Mailfit (docker-compose.yml). Caddy gets and renews the certificate for MAILFIT_DOMAIN.
+# Mailfit sets its own security headers; the MCP server streams its answers, so they are neither compressed nor held.
+
+{$MAILFIT_DOMAIN} {
+	@stream path /mcp /mcp/*
+	handle @stream {
+		reverse_proxy mailfit:5310 {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		encode zstd gzip
+		reverse_proxy mailfit:5310
+	}
+}
