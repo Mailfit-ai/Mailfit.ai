@@ -1,8 +1,18 @@
-# Mailfit
+# Mailfit: AI newsletters, workflows and transactional emails
 
-Mailfit is a layer on top of your newsletter tool. It reads your contacts and the data you connect (payments,
-product usage, CRM), sorts the contacts into groups of readers, and has an AI write one version of the newsletter for
-each group. Sending still goes through your own tool, or directly through Amazon SES or Resend.
+Mailfit is an AI newsletter and AI email tool: it writes one version of every email for each group of readers. It
+reads your contacts and the data you connect (payments, product usage, CRM), sorts the contacts into groups of
+readers, and has an AI write one version per group. Each person receives the version written for their group.
+
+It covers three kinds of email:
+
+| Email | What it is | Sent through |
+|---|---|---|
+| Newsletters | One announcement, one version per group | Your own newsletter tool, or directly through Amazon SES or Resend |
+| Workflows | Emails that go out on their own when a person does something: a sign-up, a payment that fails, a trial that ends | Amazon SES or Resend |
+| Transactional emails | One person at a time, triggered by your product through the API or the MCP server: a welcome email, a receipt, a reminder | Amazon SES or Resend |
+
+Mailfit is a layer on top of the tools you already send with: it runs no sending server of its own.
 
 ![Contacts screen of the sample workspace, dark theme](docs/images/contacts-graph.png)
 
@@ -59,7 +69,7 @@ To use a real model, see [Your own AI](#your-own-ai). Every setting is described
 ## The local edition
 
 This repository runs as the **local edition** by default (`MAILFIT_EDITION=self`): Mailfit installed on your own
-computer for your own newsletters. The hosted service runs the same code with
+computer for your own emails. The hosted service runs the same code with
 `MAILFIT_EDITION=cloud`. Every difference between the two is one row of `EDITION_CAPABILITIES` in
 `shared/config.ts`.
 
